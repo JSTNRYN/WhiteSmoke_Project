@@ -31,8 +31,10 @@ public static class CustomerFunctions
 
         if (confirmation == "y")
         {
-
-            ReservationLogic.DeleteReservationsByUserId(currentUser.Id);
+            foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(currentUser.Id))
+            {
+                ReservationLogic.Delete(reservation.Id);
+            }
 
             bool success = UserLogic.DeleteCustomer(currentUser);
             if (success)

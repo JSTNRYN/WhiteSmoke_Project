@@ -191,46 +191,37 @@ public static class AdminFunctions
                 Console.WriteLine($"Are you sure you want to delete the customer: {customer.FirstName} {customer.LastName}? (y/n): ");
             }
             string confirmation = Console.ReadLine();
-            if (confirmation.ToLower() == "y")
+            if (confirmation == "y")
             {
-                if (hasReservations)
+                foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
                 {
-                    bool reservationsDeleted = ReservationLogic.DeleteReservationsByUserId(customer.Id);
-                    if (!reservationsDeleted)
-                    {
-                        Console.WriteLine("Failed to delete the reservations of this customer. Customer was not deleted.");
-                        Console.ReadKey();
-                        Console.Clear();
-                        return;
-                    }
+                    ReservationLogic.Delete(reservation.Id);
                 }
 
                 bool success = UserLogic.DeleteCustomer(customer);
-
-                if (success && hasReservations)
+                if (success)
                 {
-                    Console.WriteLine("Customer and their reservations deleted successfully.");
-                }
-                else if (success)
-                {
-                    Console.WriteLine("Customer deleted successfully.");
+                    Console.WriteLine("Your account has been deleted successfully.");
+                    Console.ReadKey();
+                    UserLogic.Logout();
                 }
                 else
                 {
-                    Console.WriteLine("Failed to delete customer.");
+                    Console.WriteLine("An error occurred while trying to delete your account.");
+                    Console.ReadKey();
                 }
             }
-            else if (confirmation.ToLower() == "n")
-            {
-                Console.WriteLine("Deletion cancelled.");
+                else if (confirmation.ToLower() == "n")
+                {
+                    Console.WriteLine("Deletion cancelled.");
+                }
+                else
+                {
+                    Console.WriteLine("Invalid input. Deletion cancelled.");
+                }
+                Console.ReadKey();
+                Console.Clear();
             }
-            else
-            {
-                Console.WriteLine("Invalid input. Deletion cancelled.");
-            }
-            Console.ReadKey();
-            Console.Clear();
-        }
     }
     public static void ShowReservations()
     {
