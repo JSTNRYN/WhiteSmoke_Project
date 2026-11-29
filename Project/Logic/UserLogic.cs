@@ -200,6 +200,25 @@ public class UserLogic
         customer.DateOfBirth = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
     }
 
+    public static bool HasAdultItemInReservations(UserModel customer)
+    {
+        foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
+        {
+            foreach (OrderLineModel line in ReservationLogic.GetOrder(reservation.Id))
+            {
+                if (MenuLogic.IsAdultItem(line.MenuItem)) return true;
+            }
+        }
+        return false;
+    }
+
+    public static bool CanChangeDob(UserModel customer, string newDob)
+    {
+        DateTime dob = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+        if (IsAdult(dob)) return true;
+        return !HasAdultItemInReservations(customer);
+    }
+
     public static void UpdatePhoneNumber(UserModel customer, string newPhoneNumber)
     {
         UserAccess.UpdatePhoneNumber(customer, newPhoneNumber);

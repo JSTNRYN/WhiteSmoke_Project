@@ -131,7 +131,7 @@ static class Menu
                 case 0: newFirstName = AskNewName("first name"); break;
                 case 1: newLastName = AskNewName("last name"); break;
                 case 2: newEmail = AskNewEmail(user.EmailAddress); break;
-                case 3: newDob = AskNewDob(); break;
+                case 3: newDob = AskNewDob(user, newDob); break;
                 case 4: newPhone = AskNewPhoneNumber(); break;
                 case 5:
                     string password = AskNewPassword();
@@ -212,14 +212,25 @@ static class Menu
         }
     }
 
-    private static string AskNewDob()
+    private static string AskNewDob(UserModel user, string currentDob)
     {
         while (true)
         {
             Console.Write("New date of birth (dd-mm-yyyy): ");
             string input = Console.ReadLine()?.Trim() ?? "";
-            if (UserLogic.ValidateDob(input)) return input;
-            ShowInvalidChoice();
+            if (!UserLogic.ValidateDob(input))
+            {
+                ShowInvalidChoice();
+                continue;
+            }
+
+            if (!UserLogic.CanChangeDob(user, input))
+            {
+                ShowInvalidChoiceWithMsg("You have an 18+ item in a reservation, so you can't change your date of birth to under 18.", 4000);
+                return currentDob;
+            }
+
+            return input;
         }
     }
 
@@ -239,18 +250,18 @@ static class Menu
         string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ");
         if (!UserLogic.CheckIfPasswordsMatch(oldPassword))
         {
-            ShowInvalidChoiceWithMsg("Your old password was wrong.");
+            ShowInvalidChoiceWithMsg("Your old password was wrong.", 2000);
             return "";
         }
         return UserLogic.InterceptPassword("Please enter your new password: ");
     }
 
-    private static void ShowInvalidChoiceWithMsg(string msg)
+    private static void ShowInvalidChoiceWithMsg(string msg, int timeout)
     {
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine(msg);
         Console.ResetColor();
-        Thread.Sleep(1000);
+        Thread.Sleep(timeout);
     }
 
     private static void ShowInvalidChoice()
