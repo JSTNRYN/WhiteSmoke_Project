@@ -54,6 +54,16 @@ public class ReservationLogic
         return availableTables;
     }
 
+    public static List<TableModel> GetAvailableTables(string date, int partySize, string timeSlot)
+    {
+        return GetAvailableTables(new ReservationModel
+        {
+            Date = date,
+            PartySize = partySize,
+            TimeSlot = timeSlot
+        });
+    }
+
     public static List<long> GetReservedTableIds(ReservationModel reservation)
     {
         List<long> reservedTableIds = new List<long>();

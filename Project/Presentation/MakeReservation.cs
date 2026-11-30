@@ -16,7 +16,7 @@ public static class MakeReservation
             Console.Clear();
             Console.WriteLine($"Invalid date format. Please enter the date in {_dateFormat} format:");
             dateInput = Console.ReadLine() ?? string.Empty;
-            if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
+            if (IsCancel(dateInput)) { Console.WriteLine(_cancelled); return; }
         }
 
         while (!ReservationLogic.IsValidateDate(dateInput))
@@ -25,7 +25,7 @@ public static class MakeReservation
             Console.WriteLine("You cannot make a reservation that is in the past or more than a year!");
             Console.WriteLine($"Enter the date for your reservation ({_dateFormat}):");
             dateInput = Console.ReadLine() ?? string.Empty;
-            if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
+            if (IsCancel(dateInput)) { Console.WriteLine(_cancelled); return; }
         }
 
         Console.Clear();
@@ -39,7 +39,7 @@ public static class MakeReservation
         {
             Console.WriteLine("You can only pick the mentioned options!");
             timeInput = Console.ReadLine() ?? string.Empty;
-            if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
+            if (IsCancel(timeInput)) { Console.WriteLine(_cancelled); return; }
         }
         timeInput = timeInput == "1" ? "5:00 PM" : "9:30 PM";
 
@@ -53,7 +53,7 @@ public static class MakeReservation
         {
             Console.WriteLine("Invalid number of guests. You can only have between 1-6:");
             partySizeInput = Console.ReadLine() ?? string.Empty;
-            if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
+            if (IsCancel(partySizeInput)) { Console.WriteLine(_cancelled); return; }
             int.TryParse(partySizeInput, out partySize);
         }
 
@@ -98,11 +98,10 @@ public static class MakeReservation
             }
             Console.Write("Enter the table number: ");
             string tableInput = Console.ReadLine() ?? string.Empty;
-            if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
+            if (IsCancel(tableInput)) { Console.WriteLine(_cancelled); return; }
             if (!int.TryParse(tableInput, out int selectedId))
             {
                 Console.WriteLine("You must pick a table number.");
-                if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
                 continue;
             }
             selectedTable = availableTables.FirstOrDefault(table => table.Id == selectedId);
@@ -115,12 +114,18 @@ public static class MakeReservation
             }
         }
 
-        List<OrderLineModel>? orderLines = OrderLogic.AskForOrder();
+        List<OrderLineModel>? orderLines = OrderView.AskForOrder();
         if (orderLines == null) { Console.WriteLine("Reservation cancelled."); return; }
-        Conformation(partySize, dateInput, timeInput, selectedTable.Id, orderLines);
+        Conformation(new ReservationModel
+        {
+            Date = dateInput,
+            TimeSlot = timeInput,
+            PartySize = partySize,
+            TableId = selectedTable.Id
+        }, orderLines);
     }
 
-    public static void Conformation(long partySize, string dateInput, string timeInput, long table, List<OrderLineModel> orderLines)
+    public static void Conformation(ReservationModel reservation, List<OrderLineModel> orderLines)
     {
         Console.Clear();
         Console.WriteLine("=== RESERVATION SUMMARY ===");
@@ -158,8 +163,7 @@ public static class MakeReservation
 
                 if (orderLines.Count > 0)
                 {
-                    OrderModel order = new OrderModel(reservationId, orderLines);
-                    OrderLogic.Save(order);
+                    OrderLogic.Save(reservationId, orderLines);
                 }
 
                 Console.WriteLine($"\nReservation successfully made for {reservation.PartySize} guests on {reservation.Date} at {reservation.TimeSlot}.");
