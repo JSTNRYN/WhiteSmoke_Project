@@ -28,7 +28,6 @@ public static class MenuView
         Console.ResetColor();
 
         string? category = null;
-        int menuNumber = 1;
         foreach (MenuItemModel item in menuItems)
         {
             if (!string.Equals(category, item.Category, StringComparison.OrdinalIgnoreCase))
