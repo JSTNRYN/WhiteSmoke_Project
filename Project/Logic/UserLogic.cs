@@ -137,6 +137,20 @@ public class UserLogic
 
     public static bool ValidateName(string? name)
     {
+        var list = new List<char> {'0','1','2','3','4','5','6','7','8','9'};
+        var list2 = new List<char>
+        {
+            '#', '@', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '.', '/',
+            '!', '?', '~', '`', '-', '_', '=', '+', '[', ']', '{', '}',
+            '|', '\\', ':', ';', '<', '>'
+        };       
+        foreach (var character in name)
+        {
+           if(list.Contains(character) || list2.Contains(character))
+            {
+                return false;
+            }
+        }
         return !string.IsNullOrWhiteSpace(name) && name.Trim().Length > 1;
     }
 
