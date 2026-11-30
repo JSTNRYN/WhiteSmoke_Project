@@ -18,7 +18,7 @@ public static class CustomerFunctions
 
         bool hasReservations = ReservationLogic.GetWithUserID(currentUser.Id).Count > 0;
         Console.WriteLine("Enter your password to confirm account deletion: ");
-        string? password = Console.ReadLine();
+        string? password = UserLogin.InterceptPassword();
         if(password == null || !UserLogic.CheckPassword(currentUser, password))
         {
             Console.WriteLine("Incorrect password. Account deletion aborted.");
@@ -26,48 +26,34 @@ public static class CustomerFunctions
             return;
         }
 
-        if (hasReservations)
+        if (UserLogic.HasReservations(currentUser))
         {
-            Console.WriteLine("Your current account has existing reservations. Deleting this account will also delete the reservations.");
-            Console.WriteLine($"Are you sure you want to delete the account: {currentUser.FirstName} {currentUser.LastName}? (y/n): ");
+            Console.WriteLine("This customer has existing reservations. Deleting this customer will also delete their reservations.");
         }
-        else
-        {
-            Console.WriteLine($"Are you sure you want to delete the account: {currentUser.FirstName} {currentUser.LastName}? (y/n): ");
-        }
+        Console.WriteLine($"Are you sure you want to delete the customer: {currentUser.FirstName} {currentUser.LastName}? (y/n): ");
+
         string confirmation = Console.ReadLine()?.Trim().ToLower();
-
-        if (confirmation == "y")
+        if (confirmation.ToLower() == "y")
         {
-            foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(currentUser.Id))
-            {
-                ReservationLogic.Delete(reservation.Id);
-            }
-
             bool success = UserLogic.DeleteCustomer(currentUser);
             if (success)
             {
-                Console.WriteLine("Your account has been deleted successfully.");
-                Console.ReadKey();
-                UserLogic.Logout();
+                Console.WriteLine("Customer deleted successfully.");
             }
             else
             {
-                Console.WriteLine("An error occurred while trying to delete your account.");
-                Console.ReadKey();
+                Console.WriteLine("An error occurred while trying to delete the customer.");
             }
         }
-        else if (confirmation == "n")
+        else if (confirmation.ToLower() == "n")
         {
-            Console.WriteLine("Account deletion canceled.");
-            Console.WriteLine("Press any key to return to the menu...");
-            Console.ReadKey();
+            Console.WriteLine("Deletion cancelled.");
         }
         else
         {
-            Console.WriteLine("Invalid input. Please enter 'y' or 'n'.");
-            Console.WriteLine("Press any key to return to the menu...");
-            Console.ReadKey();
+            Console.WriteLine("Invalid input. Deletion cancelled.");
         }
+        Console.ReadKey();
+        Console.Clear();
     }
 }

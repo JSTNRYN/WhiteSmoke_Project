@@ -133,9 +133,18 @@ public class UserLogic
         return UserAccess.GetById(id);
     }
 
+    public static bool HasReservations(UserModel customer)
+    {
+        return ReservationLogic.GetWithUserID(customer.Id).Count > 0;
+    }
+
     public static bool DeleteCustomer(UserModel customer)
     {
-        return UserAccess.DeleteCustomer(customer);
+        foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
+        {
+            ReservationLogic.Delete(reservation.Id);
+        }
+            return UserAccess.DeleteCustomer(customer);
     }
 
 }
