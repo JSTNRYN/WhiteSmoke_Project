@@ -118,7 +118,7 @@ static class Menu
             [
                 $"First name: {newFirstName}",
                 $"Last name: {newLastName}",
-                $"Email address: {newEmail}",
+                $"Email address: {newEmail.ToLower()}",
                 $"Date of birth (DD-MM-YYYY): {newDob}",
                 $"Phone number: {newPhone}",
                 passwordText,
@@ -156,7 +156,7 @@ static class Menu
         Console.WriteLine("Current details:");
         Console.WriteLine($"First name:    {user.FirstName}");
         Console.WriteLine($"Last name:     {user.LastName}");
-        Console.WriteLine($"Email address: {user.EmailAddress}");
+        Console.WriteLine($"Email address: {user.EmailAddress.ToLower()}");
         Console.WriteLine($"Date of birth: {user.DateOfBirth:dd-MM-yyyy}");
         Console.WriteLine($"Phone number:  {user.PhoneNumber}");
         Console.WriteLine();
@@ -164,7 +164,7 @@ static class Menu
         Console.WriteLine("New details:");
         Console.WriteLine($"First name:    {newFirstName}");
         Console.WriteLine($"Last name:     {newLastName}");
-        Console.WriteLine($"Email address: {newEmail}");
+        Console.WriteLine($"Email address: {newEmail.ToLower()}");
         Console.WriteLine($"Date of birth: {newDob}");
         Console.WriteLine($"Phone number:  {newPhone}");
         if (passwordChanged)
@@ -330,9 +330,9 @@ Opening hours
         while (notSelected)
         {
             Console.SetCursorPosition(left, top);
-
-            Console.WriteLine("Press up/down arrows to go over the options");
-            Console.WriteLine("Press enter to confirm option");
+            
+            // Console.WriteLine("Press up/down arrows to go over the options");
+            // Console.WriteLine("Press enter to confirm option");
             for (int i = 0; i < menuOptions.Length; i++)
             {
                 Console.WriteLine($"{(option == i ? $"* {menuOptions[i]}" : $"  {menuOptions[i]}")}");

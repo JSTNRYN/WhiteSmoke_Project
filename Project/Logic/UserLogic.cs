@@ -189,8 +189,8 @@ public class UserLogic
 
     public static void UpdateEmail(UserModel customer, string newEmail)
     {
-        UserAccess.UpdateEmail(customer, newEmail);
-        customer.EmailAddress = newEmail;
+        UserAccess.UpdateEmail(customer, newEmail.ToLower());
+        customer.EmailAddress = newEmail.ToLower();
     }
 
     public static void UpdateDob(UserModel customer, string newDob)
