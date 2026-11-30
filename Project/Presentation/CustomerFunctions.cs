@@ -17,6 +17,14 @@ public static class CustomerFunctions
         }
 
         bool hasReservations = ReservationLogic.GetWithUserID(currentUser.Id).Count > 0;
+        Console.WriteLine("Enter your password to confirm account deletion: ");
+        string? password = Console.ReadLine();
+        if(password == null || !UserLogic.CheckPassword(currentUser, password))
+        {
+            Console.WriteLine("Incorrect password. Account deletion aborted.");
+            Console.ReadKey();
+            return;
+        }
 
         if (hasReservations)
         {

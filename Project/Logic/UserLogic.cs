@@ -22,6 +22,11 @@ public class UserLogic
         return null;
     }
 
+    public static bool CheckPassword(UserModel account, string password)
+    {
+        return BCrypt.Net.BCrypt.Verify(password, account.Password);
+    }
+
     public void CreateAccount(string firstname, string lastname, string email, string phone, string password, DateTime dateOfBirth, string role = "Customer")
     {
         string hashedPassword = HashPassword(password);
