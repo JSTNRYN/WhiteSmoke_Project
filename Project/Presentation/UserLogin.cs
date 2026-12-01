@@ -6,13 +6,38 @@ static class UserLogin
     {
         Console.Write("Please enter your e-mail: ");
         string? email = Console.ReadLine();
-        string? password = UserLogic.InterceptPassword();
+        string? password = InterceptPassword();
 
         UserModel? account = email != null && password != null
             ? UserLogic.CheckLogin(email, password)
             : null;
 
         if (account == null) ShowError("No account found with that email and password combination.");
+    }
+
+    public static string InterceptPassword()
+    {
+        Console.Write("Please enter your password: ");
+        string password = string.Empty;
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return password;
+            }
+            if (key.Key == ConsoleKey.Backspace && password.Length > 0)
+            {
+                password = password[..^1];
+                Console.Write("\b \b");
+            }
+            else if (!char.IsControl(key.KeyChar))
+            {
+                password += key.KeyChar;
+                Console.Write('*');
+            }
+        }
     }
 
     private static void ShowError(string message)
