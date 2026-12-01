@@ -225,6 +225,13 @@ public static class AdminFunctions
                         Console.ReadKey(true);
                         continue;
                     }
+                    if (!IsCurrentTableValid(reservation, newDate, (int)reservation.PartySize, reservation.TimeSlot))
+                    {
+                        Console.WriteLine("\nYour current table is already reserved on this date. Changes not saved.");
+                        Console.WriteLine("Press any key to continue...");
+                        Console.ReadKey(true);
+                        continue;
+                    }
                     reservation.Date = newDate;
                     ReservationLogic.Update(reservation);
                     Console.WriteLine("\nDate updated successfully! Press any key...");
@@ -236,7 +243,15 @@ public static class AdminFunctions
                     Console.WriteLine($"Current time: {reservation.TimeSlot}\nChoose new time slot:\n");
                     string[] timeSlots = ["5:00 PM", "9:30 PM"];
                     int timeChoice = Menu.InteractiveMenu(timeSlots);
-                    reservation.TimeSlot = timeSlots[timeChoice];
+                    string newTime = timeSlots[timeChoice];
+                    if (!IsCurrentTableValid(reservation, reservation.Date, (int)reservation.PartySize, newTime))
+                    {
+                        Console.WriteLine("\nYour current table is already reserved at this time. Changes not saved.");
+                        Console.WriteLine("Press any key to continue...");
+                        Console.ReadKey(true);
+                        continue;
+                    }
+                    reservation.TimeSlot = newTime;
                     ReservationLogic.Update(reservation);
                     Console.WriteLine("\nTime updated successfully! Press any key...");
                     Console.ReadKey(true);
@@ -249,6 +264,13 @@ public static class AdminFunctions
                     if (!int.TryParse(Console.ReadLine(), out int guests) || !SeatCount.WithinRange(guests))
                     {
                         Console.WriteLine("\nInvalid number of guests! Must be between 1 and 6.");
+                        Console.WriteLine("Press any key to continue...");
+                        Console.ReadKey(true);
+                        continue;
+                    }
+                    if (!IsCurrentTableValid(reservation, reservation.Date, guests, reservation.TimeSlot))
+                    {
+                        Console.WriteLine("\nYour current table is too small for this number of guests. Changes not saved.");
                         Console.WriteLine("Press any key to continue...");
                         Console.ReadKey(true);
                         continue;
@@ -318,6 +340,16 @@ public static class AdminFunctions
                     return;
             }
         }
+    }
+
+    private static bool IsCurrentTableValid(ReservationModel reservation, string date, int partySize, string time)
+    {
+        if (date == reservation.Date && time == reservation.TimeSlot)
+        {
+            TableModel? currentTable = TableAccess.GetById((int)reservation.TableId);
+            return currentTable != null && currentTable.Capacity >= partySize;
+        }
+        return ReservationLogic.GetAvailableTables(date, partySize, time).Any(t => t.Id == reservation.TableId);
     }
 
     public static void AdminMenu()
