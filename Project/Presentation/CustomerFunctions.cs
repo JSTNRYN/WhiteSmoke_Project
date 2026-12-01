@@ -44,6 +44,7 @@ public static class CustomerFunctions
         {
             UserLogic.DeleteCustomer(currentUser);
             Console.WriteLine("Customer deleted successfully.");
+            UserLogic.Logout();
         }
         else if (confirmation.ToLower() == "n")
         {

@@ -144,6 +144,7 @@ public class UserLogic
         {
             ReservationLogic.Delete(reservation.Id);
         }
+        UserAccess.DeleteCustomer(customer);
     }
 
 }
