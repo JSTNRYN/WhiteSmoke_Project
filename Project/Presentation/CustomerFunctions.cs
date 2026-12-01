@@ -33,6 +33,13 @@ public static class CustomerFunctions
         Console.WriteLine($"Are you sure you want to delete the customer: {currentUser.FirstName} {currentUser.LastName}? (y/n): ");
 
         string confirmation = Console.ReadLine()?.Trim().ToLower();
+        if(confirmation == null)
+        {
+            Console.WriteLine("Invalid input. Deletion cancelled.");
+            Console.ReadKey();
+            Console.Clear();
+            return;
+        }
         if (confirmation.ToLower() == "y")
         {
             UserLogic.DeleteCustomer(currentUser);

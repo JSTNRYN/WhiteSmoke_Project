@@ -186,6 +186,13 @@ public static class AdminFunctions
             Console.WriteLine($"Are you sure you want to delete the customer: {customer.FirstName} {customer.LastName}? (y/n): ");
 
             string confirmation = Console.ReadLine()?.Trim().ToLower();
+            if(confirmation == null)
+            {
+                Console.WriteLine("Invalid input. Deletion cancelled.");
+                Console.ReadKey();
+                Console.Clear();
+                return;
+            }
             if (confirmation.ToLower() == "y")
             {
                 UserLogic.DeleteCustomer(customer);
