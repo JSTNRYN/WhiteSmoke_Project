@@ -128,5 +128,7 @@ public class UserLogic
         return UserAccess.GetById(id);
     }
 
-
+    // een linq die jou input vergelijkt met wat er staat in de usertabel nv email.contains input en firstame, lastname
+    // etc k noem hem searchCustomer die moet dan zijn data in een array ofs geven aan interactive menu
+    
 }
