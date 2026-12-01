@@ -1,3 +1,4 @@
+using System.Globalization;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -24,12 +25,18 @@ public static class OrderAccess
 
         foreach (var row in rows)
         {
+            double unitPrice = 0;
+            if (row.UnitPrice != null)
+            {
+                double.TryParse(Convert.ToString(row.UnitPrice), NumberStyles.Any, CultureInfo.InvariantCulture, out unitPrice);
+            }
+
             MenuItemModel item = new MenuItemModel(
                 Convert.ToInt32(row.Id),
                 Convert.ToString(row.Menu) ?? string.Empty,
                 Convert.ToString(row.Name) ?? string.Empty,
                 Convert.ToString(row.Category) ?? string.Empty,
-                Convert.ToDouble(row.UnitPrice),
+                unitPrice,
                 Convert.ToString(row.Description) ?? string.Empty);
 
             item.Adult = Convert.ToInt64(row.Adult) != 0;
@@ -103,4 +110,20 @@ public static class OrderAccess
             new { OrderID = orderId },
             transaction);
     }
+
+    public static void DeleteOrdersByReservationId(long reservationId)
+    {
+        using var connection = Database.CreateConnection();
+        connection.Open();
+        connection.Execute("DELETE FROM \"Order\" WHERE ReservationId = @ReservationId", new { ReservationId = reservationId });
+    }
+
+    public static void DeleteOrderItemsByReservationId(long reservationId)
+{
+    using var connection = Database.CreateConnection();
+    connection.Open();
+    {
+        connection.Execute("DELETE FROM \"OrderItem\" WHERE OrderId IN (SELECT Id FROM \"Order\" WHERE ReservationId = @ReservationId)", new { ReservationId = reservationId });
+    }
+}
 }

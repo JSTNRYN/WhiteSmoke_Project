@@ -22,6 +22,11 @@ public class UserLogic
         return null;
     }
 
+    public static bool CheckPassword(UserModel account, string password)
+    {
+        return BCrypt.Net.BCrypt.Verify(password, account.Password);
+    }
+
     public void CreateAccount(string firstname, string lastname, string email, string phone, string password, DateTime dateOfBirth, string role = "Customer")
     {
         string hashedPassword = HashPassword(password);
@@ -128,5 +133,18 @@ public class UserLogic
         return UserAccess.GetById(id);
     }
 
+    public static bool HasReservations(UserModel customer)
+    {
+        return ReservationLogic.GetWithUserID(customer.Id).Count > 0;
+    }
+
+    public static void DeleteCustomer(UserModel customer)
+    {
+        foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
+        {
+            ReservationLogic.Delete(reservation.Id);
+        }
+        UserAccess.DeleteCustomer(customer);
+    }
 
 }
