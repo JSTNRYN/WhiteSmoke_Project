@@ -188,15 +188,8 @@ public static class AdminFunctions
             string confirmation = Console.ReadLine()?.Trim().ToLower();
             if (confirmation.ToLower() == "y")
             {
-                bool success = UserLogic.DeleteCustomer(customer);
-                if (success)
-                {
-                    Console.WriteLine("Customer deleted successfully.");
-                }
-                else
-                {
-                    Console.WriteLine("An error occurred while trying to delete the customer.");
-                }
+                UserLogic.DeleteCustomer(customer);
+                Console.WriteLine("Customer deleted successfully.");
             }
             else if (confirmation.ToLower() == "n")
             {

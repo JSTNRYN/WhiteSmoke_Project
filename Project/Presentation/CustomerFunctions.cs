@@ -35,15 +35,8 @@ public static class CustomerFunctions
         string confirmation = Console.ReadLine()?.Trim().ToLower();
         if (confirmation.ToLower() == "y")
         {
-            bool success = UserLogic.DeleteCustomer(currentUser);
-            if (success)
-            {
-                Console.WriteLine("Customer deleted successfully.");
-            }
-            else
-            {
-                Console.WriteLine("An error occurred while trying to delete the customer.");
-            }
+            UserLogic.DeleteCustomer(currentUser);
+            Console.WriteLine("Customer deleted successfully.");
         }
         else if (confirmation.ToLower() == "n")
         {
@@ -56,4 +49,4 @@ public static class CustomerFunctions
         Console.ReadKey();
         Console.Clear();
     }
-}
+}   
