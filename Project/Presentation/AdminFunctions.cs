@@ -181,14 +181,15 @@ public static class AdminFunctions
         {
             if (UserLogic.HasReservations(customer))
             {
-                Console.WriteLine("This customer has existing reservations. Deleting this customer will also delete their reservations.");
+                Console.WriteLine("This customer's account has existing reservations. Deleting their account will also delete their reservations.");
             }
-            Console.WriteLine($"Are you sure you want to delete the customer: {customer.FirstName} {customer.LastName}? (y/n): ");
+            Console.WriteLine($"Deleting this customer's account will remove all their data, Are you sure you want to delete the customer's account: {customer.FirstName} {customer.LastName}? (y/n): ");
 
             string confirmation = Console.ReadLine()?.Trim().ToLower();
             if(confirmation == null)
             {
                 Console.WriteLine("Invalid input. Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
                 Console.ReadKey();
                 Console.Clear();
                 return;
@@ -197,14 +198,17 @@ public static class AdminFunctions
             {
                 UserLogic.DeleteCustomer(customer);
                 Console.WriteLine("Customer deleted successfully.");
+                Console.WriteLine("Press any key to continue...");
             }
             else if (confirmation.ToLower() == "n")
             {
                 Console.WriteLine("Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
             }
             else
             {
                 Console.WriteLine("Invalid input. Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
             }
             Console.ReadKey();
             Console.Clear();
