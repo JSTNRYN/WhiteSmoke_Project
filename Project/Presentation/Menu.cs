@@ -95,109 +95,79 @@ static class Menu
         Console.Clear();
     }
 
-    private static void EditUserDetails(UserModel user)
-    {
-        string newFirstName = user.FirstName;
-        string newLastName = user.LastName;
-        string newEmail = user.EmailAddress;
-        string newDob = $"{user.DateOfBirth:dd-MM-yyyy}";
-        string newPhone = user.PhoneNumber;
-        string newPassword = "";
-
-        while (true)
-        {
-            ShowRestaurantName();
-            Console.WriteLine("Choose what you want to change. Pick 'Save changes' when you are done.");
-
-            string passwordText = "Change your password";
-            if (newPassword != "")
-            {
-                passwordText = "Change your password (changed)";
-            }
-            string[] options =
-            [
-                $"First name: {newFirstName}",
-                $"Last name: {newLastName}",
-                $"Email address: {newEmail.ToLower()}",
-                $"Date of birth (DD-MM-YYYY): {newDob}",
-                $"Phone number: {newPhone}",
-                passwordText,
-                "Save changes",
-                "Back without saving"
-            ];
-
-            switch (InteractiveMenu(options))
-            {
-                case 0: newFirstName = AskNewName("first name"); break;
-                case 1: newLastName = AskNewName("last name"); break;
-                case 2: newEmail = AskNewEmail(user.EmailAddress); break;
-                case 3: newDob = AskNewDob(user, newDob); break;
-                case 4: newPhone = AskNewPhoneNumber(); break;
-                case 5:
-                    string password = AskNewPassword();
-                    if (password != "") newPassword = password;
-                    break;
-                case 6:
-                    if (ConfirmChanges(user, newFirstName, newLastName, newEmail, newDob, newPhone, newPassword != ""))
-                    {
-                        SaveChanges(user, newFirstName, newLastName, newEmail, newDob, newPhone, newPassword);
-                        return;
-                    }
-                    break;
-                case 7: return;
-            }
-        }
-    }
-
-    private static bool ConfirmChanges(UserModel user, string newFirstName, string newLastName, string newEmail, string newDob, string newPhone, bool passwordChanged)
+private static void EditUserDetails(UserModel user)
+{
+    while (true)
     {
         ShowRestaurantName();
+        Console.WriteLine("Choose what you want to change. Every change is saved right away.");
 
-        Console.WriteLine("Current details:");
-        Console.WriteLine($"First name:    {user.FirstName}");
-        Console.WriteLine($"Last name:     {user.LastName}");
-        Console.WriteLine($"Email address: {user.EmailAddress.ToLower()}");
-        Console.WriteLine($"Date of birth: {user.DateOfBirth:dd-MM-yyyy}");
-        Console.WriteLine($"Phone number:  {user.PhoneNumber}");
-        Console.WriteLine();
+        string currentDob = $"{user.DateOfBirth:dd-MM-yyyy}";
+        string[] options =
+        [
+            $"First name: {user.FirstName}",
+            $"Last name: {user.LastName}",
+            $"Email address: {user.EmailAddress.ToLower()}",
+            $"Date of birth (DD-MM-YYYY): {currentDob}",
+            $"Phone number: {user.PhoneNumber}",
+            "Change your password",
+            "Back"
+        ];
 
-        Console.WriteLine("New details:");
-        Console.WriteLine($"First name:    {newFirstName}");
-        Console.WriteLine($"Last name:     {newLastName}");
-        Console.WriteLine($"Email address: {newEmail.ToLower()}");
-        Console.WriteLine($"Date of birth: {newDob}");
-        Console.WriteLine($"Phone number:  {newPhone}");
-        if (passwordChanged)
+        switch (InteractiveMenu(options))
         {
-            Console.WriteLine("Password:      changed");
+            case 0:
+                string firstName = AskNewName("first name", user.FirstName);
+                if (ConfirmChange("first name", user.FirstName, firstName)) UserLogic.UpdateFirstName(user, firstName);
+                break;
+            case 1:
+                string lastName = AskNewName("last name", user.LastName);
+                if (ConfirmChange("last name", user.LastName, lastName)) UserLogic.UpdateLastName(user, lastName);
+                break;
+            case 2:
+                string email = AskNewEmail(user.EmailAddress);
+                if (ConfirmChange("email", user.EmailAddress, email)) UserLogic.UpdateEmail(user, email);
+                break;
+            case 3:
+                string dob = AskNewDob(user, currentDob);
+                if (ConfirmChange("date of birth", currentDob, dob)) UserLogic.UpdateDob(user, dob);
+                break;
+            case 4:
+                string phone = AskNewPhoneNumber(user.PhoneNumber);
+                if (ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
+                break;
+            case 5:
+                string password = AskNewPassword();
+                if (password != "") UserLogic.UpdatePassword(user, password);
+                break;
+            case 6:
+                return;
         }
-        else
-        {
-            Console.WriteLine("Password:      not changed");
-        }
-        int choice = InteractiveMenu(["Confirm", "Go back"]);
-        return choice == 0;
     }
-
-    private static void SaveChanges(UserModel user, string newFirstName, string newLastName, string newEmail, string newDob, string newPhone, string newPassword)
-    {
-        if (newFirstName != user.FirstName) UserLogic.UpdateFirstName(user, newFirstName);
-        if (newLastName != user.LastName) UserLogic.UpdateLastName(user, newLastName);
-        if (newEmail != user.EmailAddress) UserLogic.UpdateEmail(user, newEmail);
-        if (newDob != $"{user.DateOfBirth:dd-MM-yyyy}") UserLogic.UpdateDob(user, newDob);
-        if (newPhone != user.PhoneNumber) UserLogic.UpdatePhoneNumber(user, newPhone);
-        if (newPassword != "") UserLogic.UpdatePassword(user, newPassword);
-    }
+}
 
 
-    private static string AskNewName(string label)
+
+private static bool ConfirmChange(string label, string oldValue, string newValue)
+{
+    if (oldValue == newValue) return false;
+
+    Console.WriteLine();
+    Console.WriteLine($"Change {label} from '{oldValue}' to '{newValue}'?");
+    return InteractiveMenu(["Confirm", "Cancel"]) == 0;
+}
+
+
+
+    private static string AskNewName(string label, string currentName)
     {
         while (true)
         {
             Console.Write($"New {label}: ");
             string input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return currentName;
             if (UserLogic.ValidateName(input)) return input;
-            ShowInvalidChoice();
+            ShowInvalidChoiceWithMsg("A name can only contain letters and spaces.", 2000);
         }
     }
 
@@ -206,21 +176,23 @@ static class Menu
         while (true)
         {
             Console.Write("New email: ");
-            string input = Console.ReadLine()?.Trim() ?? "";
-            if (input == currentEmail || UserLogic.ValidateEmail(input)) return input;
-            ShowInvalidChoice();
+            string input = Console.ReadLine()?.Trim().ToLower() ?? "";
+            if (input == "") return currentEmail;
+            if (input == currentEmail.ToLower()) return currentEmail;
+            if (UserLogic.ValidateEmail(input)) return input;
+            ShowInvalidChoiceWithMsg("This email is invalid or already in use.", 2000);
         }
     }
-
     private static string AskNewDob(UserModel user, string currentDob)
     {
         while (true)
         {
             Console.Write("New date of birth (dd-mm-yyyy): ");
             string input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return currentDob;
             if (!UserLogic.ValidateDob(input))
             {
-                ShowInvalidChoice();
+                ShowInvalidChoiceWithMsg("Invalid date. Use dd-mm-yyyy, and the date can't be in the future.", 2000);
                 continue;
             }
 
@@ -233,15 +205,15 @@ static class Menu
             return input;
         }
     }
-
-    private static string AskNewPhoneNumber()
+    private static string AskNewPhoneNumber(string currentPhone)
     {
         while (true)
         {
             Console.Write("New phone number: ");
-            string input = Console.ReadLine()?.Trim() ?? "";
+            string input = Console.ReadLine()?.Replace(" ", "") ?? "";
+            if (input == "") return currentPhone;
             if (UserLogic.ValidatePhoneNumber(input)) return input;
-            ShowInvalidChoice();
+            ShowInvalidChoiceWithMsg("Invalid phone number. Use a format like +31612345678.", 2000);
         }
     }
 

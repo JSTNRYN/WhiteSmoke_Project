@@ -58,7 +58,13 @@ public class UserLogic
     {
         try
         {
-            DateTime.ParseExact(dateOfBirth, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+            DateTime dob = DateTime.ParseExact(dateOfBirth, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+
+            if (dob > DateTime.Today)
+            {
+                return false;
+            }
+
             return true;
         }
         catch
@@ -74,7 +80,39 @@ public class UserLogic
 
     private static bool IsValidEmailFormat(string? email)
     {
-        return !string.IsNullOrWhiteSpace(email) && email.Contains('@') && email.Contains('.');
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return false;
+        }
+
+        int atPosition = email.IndexOf('@');
+        int dotPosition = email.LastIndexOf('.');
+
+        // Tekst voor @
+        if (atPosition < 1)
+        {
+            return false;
+        }
+
+        // Je mag maar een @ hebben
+        if (atPosition != email.LastIndexOf('@'))
+        {
+            return false;
+        }
+
+        // Tekst tussen de @ en de .
+        if (dotPosition < atPosition + 2)
+        {
+            return false;
+        }
+
+        // Tekst na de .
+        if (dotPosition == email.Length - 1)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     public static bool ValidatePhoneNumber(string? phoneNumber)
@@ -147,9 +185,9 @@ public class UserLogic
         foreach (var character in name)
         {
            if(list.Contains(character) || list2.Contains(character))
-            {
-                return false;
-            }
+           {
+               return false;
+           }
         }
         return !string.IsNullOrWhiteSpace(name) && name.Trim().Length > 1;
     }
@@ -214,7 +252,7 @@ public class UserLogic
         customer.DateOfBirth = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
     }
 
-    public static bool HasAdultItemInReservations(UserModel customer)
+    private static bool HasAdultItemInReservations(UserModel customer)
     {
         foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
         {
@@ -250,6 +288,4 @@ public class UserLogic
     {
         return UserAccess.GetById(id);
     }
-
-
 }
