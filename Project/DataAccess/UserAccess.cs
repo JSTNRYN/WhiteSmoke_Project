@@ -118,5 +118,14 @@ public class UserAccess
         _connection.Execute(sql, new { NewDob = newDob, Id = customer.Id });
         _connection.Close();
     }
+    
+    public static void DeleteCustomer(UserModel customer)
+    {
+        string sql = $"DELETE FROM {Table} WHERE id = @Id";
+        _connection.Open();
+        _connection.Execute(sql, new { Id = customer.Id });
+        _connection.Close();
+        return;
+    }
 
 }

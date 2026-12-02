@@ -9,7 +9,18 @@ public class UserLogic
     public UserLogic()
     {
     }
-
+    public static bool HasReservations(UserModel customer)
+    {
+        return ReservationLogic.GetWithUserID(customer.Id).Count > 0;
+    }
+    public static void DeleteCustomer(UserModel customer)
+    {
+        foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
+        {
+            ReservationLogic.Delete(reservation.Id);
+        }
+        UserAccess.DeleteCustomer(customer);
+    }
 
     public static bool CheckIfPasswordsMatch(string oldPassword)
     {
