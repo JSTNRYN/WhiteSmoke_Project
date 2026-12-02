@@ -3,20 +3,20 @@ using Project.Presentation;
 static class Menu
 {
     private static readonly string[] _guestOptions = ["Log in", "Sign up", "View Menu", "About us"];
-    private static readonly string[] _UserOptions = ["Make a reservation", "View your reservations", "View Menu", "About us", "Log out", "Delete account"];
-    private static readonly string[] _adminOptions = ["Make a reservation", "View your reservations", "View Menu", "About us", "Log out", "Delete account", "View admin menu"];
+    private static readonly string[] _userOptions = ["Make a reservation", "View your reservations", "View Menu", "About us", "Edit personal details", "Log out"];
+    private static readonly string[] _adminOptions = ["Make a reservation", "View your reservations", "View Menu", "About us", "Edit personal details", "Log out", "View admin menu"];
 
     public static void ShowRestaurantName()
     {
         if (!Console.IsOutputRedirected) Console.Clear();
         Console.WriteLine(@"
-        (                             
-        (  (         )        )        )\ )                 )        
-        )\))(   ' ( /( (   ( /(   (   (()/(    )         ( /(    (   
-        ((_)()\ )  )\()))\  )\()) ))\   /(_))  (      (   )\())  ))\  
-        _(())\_)()((_)(_))/ /((_) (_))    )\  '  )\ ((_\  /((_) 
-        \ \((_)/ /| |(_)(_) | |_ (_))   / __| _((_))  ((_)| |(_)(_))   
-         \ \/\/ / | ' \ | | |  _|/ -_)  \__ \| '  \()/ _ \| / / / -_)  
+        (
+        (  (         )        )        )\ )                 )
+        )\))(   ' ( /( (   ( /(   (   (()/(    )         ( /(    (
+        ((_)()\ )  )\()))\  )\()) ))\   /(_))  (      (   )\())  ))\
+        _(())\_)()((_)(_))/ /((_) (_))    )\  '  )\ ((_\  /((_)
+        \ \((_)/ /| |(_)(_) | |_ (_))   / __| _((_))  ((_)| |(_)(_))
+         \ \/\/ / | ' \ | | |  _|/ -_)  \__ \| '  \()/ _ \| / / / -_)
           \_/\_/  |_||_||_| \\__|\___|  |___/|_|_|_| \___/|_\_\ \___|
 ");
     }
@@ -30,7 +30,19 @@ static class Menu
             bool loggedIn = UserLogic.IsLoggedIn();
             bool isAdmin = loggedIn && UserLogic.IsAdmin();
 
-
+            if (loggedIn)
+            {
+                var account = UserLogic.CurrentAccount!;
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"Logged in as: {account.FirstName} {account.LastName}");
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("You are currently not logged in.");
+                Console.ResetColor();
+            }
 
             if (isAdmin)
             {
@@ -38,7 +50,7 @@ static class Menu
             }
             else if (loggedIn)
             {
-                HandleLoggedInChoice(InteractiveMenu(_UserOptions), isAdmin);
+                HandleLoggedInChoice(InteractiveMenu(_userOptions), isAdmin);
             }
             else
             {
@@ -53,50 +65,190 @@ static class Menu
         {
             case 0: UserLogin.Start(); break;
             case 1: UserSignUp.Start(); break;
-            case 2:
-                List<MenuItemModel> list = MenuLogic.GetNonAdminMenuItems();
-                MenuView.PrintItems(list);
-                Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Console.WriteLine("Press Enter to return...");
-                Console.ResetColor();
-                Console.ReadLine();
-                Console.Clear();
-                break;
+            case 2: ShowFoodMenu(); break;
             case 3: About(); break;
         }
     }
 
-    private static void HandleLoggedInChoice(int? choice, bool isAdmin)
+    private static void HandleLoggedInChoice(int choice, bool isAdmin)
     {
         switch (choice)
         {
             case 0: MakeReservation.Start(); break;
             case 1: MyReservation.ShowReservations(UserLogic.CurrentAccount!.Id); break;
-            case 2:
-                List<MenuItemModel> list = MenuLogic.GetNonAdminMenuItems();
-                MenuView.PrintItems(list);
-                Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Console.WriteLine("Press Enter to return...");
-                Console.ResetColor();
-                Console.ReadLine();
-                Console.Clear();
-                break;
+            case 2: ShowFoodMenu(); break;
             case 3: About(); break;
-            case 4: UserLogic.Logout(); break;
-            case 5: CustomerFunctions.DeleteAccount(); break;
+            case 4: EditUserDetails(UserLogic.CurrentAccount!); break;
+            case 5: UserLogic.Logout(); break;
             case 6 when isAdmin: AdminFunctions.AdminMenu(); break;
         }
     }
 
+    private static void ShowFoodMenu()
+    {
+        List<MenuItemModel> list = MenuLogic.GetNonAdminMenuItems();
+        MenuView.PrintItems(list);
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+        Console.WriteLine("Press Enter to return...");
+        Console.ResetColor();
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+private static void EditUserDetails(UserModel user)
+{
+    while (true)
+    {
+        ShowRestaurantName();
+        Console.WriteLine("Choose what you want to change. Every change is saved right away.");
+
+        string currentDob = $"{user.DateOfBirth:dd-MM-yyyy}";
+        string[] options =
+        [
+            $"First name: {user.FirstName}",
+            $"Last name: {user.LastName}",
+            $"Email address: {user.EmailAddress.ToLower()}",
+            $"Date of birth (DD-MM-YYYY): {currentDob}",
+            $"Phone number: {user.PhoneNumber}",
+            "Change your password",
+            "Back"
+        ];
+
+        switch (InteractiveMenu(options))
+        {
+            case 0:
+                string firstName = AskNewName("first name", user.FirstName);
+                if (ConfirmChange("first name", user.FirstName, firstName)) UserLogic.UpdateFirstName(user, firstName);
+                break;
+            case 1:
+                string lastName = AskNewName("last name", user.LastName);
+                if (ConfirmChange("last name", user.LastName, lastName)) UserLogic.UpdateLastName(user, lastName);
+                break;
+            case 2:
+                string email = AskNewEmail(user.EmailAddress);
+                if (ConfirmChange("email", user.EmailAddress, email)) UserLogic.UpdateEmail(user, email);
+                break;
+            case 3:
+                string dob = AskNewDob(user, currentDob);
+                if (ConfirmChange("date of birth", currentDob, dob)) UserLogic.UpdateDob(user, dob);
+                break;
+            case 4:
+                string phone = AskNewPhoneNumber(user.PhoneNumber);
+                if (ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
+                break;
+            case 5:
+                string password = AskNewPassword();
+                if (password != "") UserLogic.UpdatePassword(user, password);
+                break;
+            case 6:
+                return;
+        }
+    }
+}
+
+
+
+private static bool ConfirmChange(string label, string oldValue, string newValue)
+{
+    if (oldValue == newValue) return false;
+
+    Console.WriteLine();
+    Console.WriteLine($"Change {label} from '{oldValue}' to '{newValue}'?");
+    return InteractiveMenu(["Confirm", "Cancel"]) == 0;
+}
+
+
+
+    private static string AskNewName(string label, string currentName)
+    {
+        while (true)
+        {
+            Console.Write($"New {label}: ");
+            string input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return currentName;
+            if (UserLogic.ValidateName(input)) return input;
+            ShowInvalidChoiceWithMsg("A name can only contain letters and spaces.", 2000);
+        }
+    }
+
+    private static string AskNewEmail(string currentEmail)
+    {
+        while (true)
+        {
+            Console.Write("New email: ");
+            string input = Console.ReadLine()?.Trim().ToLower() ?? "";
+            if (input == "") return currentEmail;
+            if (input == currentEmail.ToLower()) return currentEmail;
+            if (UserLogic.ValidateEmail(input)) return input;
+            ShowInvalidChoiceWithMsg("This email is invalid or already in use.", 2000);
+        }
+    }
+    private static string AskNewDob(UserModel user, string currentDob)
+    {
+        while (true)
+        {
+            Console.Write("New date of birth (dd-mm-yyyy): ");
+            string input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return currentDob;
+            if (!UserLogic.ValidateDob(input))
+            {
+                ShowInvalidChoiceWithMsg("Invalid date. Use dd-mm-yyyy, and the date can't be in the future.", 2000);
+                continue;
+            }
+
+            if (!UserLogic.CanChangeDob(user, input))
+            {
+                ShowInvalidChoiceWithMsg("You have an 18+ item in a reservation, so you can't change your date of birth to under 18.", 4000);
+                return currentDob;
+            }
+
+            return input;
+        }
+    }
+    private static string AskNewPhoneNumber(string currentPhone)
+    {
+        while (true)
+        {
+            Console.Write("New phone number: ");
+            string input = Console.ReadLine()?.Replace(" ", "") ?? "";
+            if (input == "") return currentPhone;
+            if (UserLogic.ValidatePhoneNumber(input)) return input;
+            ShowInvalidChoiceWithMsg("Invalid phone number. Use a format like +31612345678.", 2000);
+        }
+    }
+
+    private static string AskNewPassword()
+    {
+        string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ");
+        if (!UserLogic.CheckIfPasswordsMatch(oldPassword))
+        {
+            ShowInvalidChoiceWithMsg("Your old password was wrong.", 2000);
+            return "";
+        }
+        return UserLogic.InterceptPassword("Please enter your new password: ");
+    }
+
+    private static void ShowInvalidChoiceWithMsg(string msg, int timeout)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine(msg);
+        Console.ResetColor();
+        Thread.Sleep(timeout);
+    }
+
+    private static void ShowInvalidChoice()
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Invalid input.");
+        Console.ResetColor();
+        Thread.Sleep(1000);
+    }
+
     public static void About()
     {
-        Console.Clear();
-        bool repeat = true;
-        while (repeat)
-        {
-            ShowRestaurantName();
-            Console.WriteLine("About\n");
-            Console.WriteLine(@"
+        ShowRestaurantName();
+        Console.WriteLine("About\n");
+        Console.WriteLine(@"
 White Smoke is built around one idea: cook with fire, and let the ingredients do the talking.
 Our Pitmasters tend an open fire daily, slowly cooking meat, fish, and vegetables until they develop deep, smoky flavour without losing their freshness.
 Every dish is finished light and bright, so the smoke adds depth instead of weight.
@@ -112,7 +264,7 @@ The crew:
 
             ");
 
-            Console.WriteLine(@"
+        Console.WriteLine(@"
 Welcome to White Smoke, where fire and smoke bring every dish to life.
 Our pitmasters slowly cook meat, fish and vegetables over an open fire,
 for deep flavour with a light, fresh finish.
@@ -134,11 +286,9 @@ Opening hours
   Sunday        12:00 PM - 10:00 PM
 ");
 
-            Console.WriteLine("Press enter to go back");
-            Console.ReadLine();
-            Console.Clear();
-            return;
-        }
+        Console.WriteLine("Press enter to go back");
+        Console.ReadLine();
+        Console.Clear();
     }
 
     public static int InteractiveMenu(string[] menuOptions)
@@ -152,9 +302,9 @@ Opening hours
         while (notSelected)
         {
             Console.SetCursorPosition(left, top);
-
-            Console.WriteLine("Press up/down arrows to go over the options");
-            Console.WriteLine("Press enter to confirm option");
+            
+            // Console.WriteLine("Press up/down arrows to go over the options");
+            // Console.WriteLine("Press enter to confirm option");
             for (int i = 0; i < menuOptions.Length; i++)
             {
                 Console.WriteLine($"{(option == i ? $"* {menuOptions[i]}" : $"  {menuOptions[i]}")}");
