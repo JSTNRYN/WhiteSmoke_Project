@@ -110,6 +110,7 @@ private static void EditUserDetails(UserModel user)
             $"Email address: {user.EmailAddress.ToLower()}",
             $"Date of birth (DD-MM-YYYY): {currentDob}",
             $"Phone number: {user.PhoneNumber}",
+            "Delete your account",
             "Change your password",
             "Back"
         ];
@@ -137,10 +138,13 @@ private static void EditUserDetails(UserModel user)
                 if (ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
                 break;
             case 5:
+                if (AskDeleteAccount()) return;
+                break;
+            case 6:
                 string password = AskNewPassword();
                 if (password != "") UserLogic.UpdatePassword(user, password);
                 break;
-            case 6:
+            case 7:
                 return;
         }
     }
@@ -226,6 +230,26 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
             return "";
         }
         return UserLogic.InterceptPassword("Please enter your new password: ");
+    }
+
+    private static bool AskDeleteAccount()
+    {
+        Console.WriteLine("Are you sure you want to delete your account?");
+        if (InteractiveMenu(["Confirm", "Cancel"]) != 0) return false;
+
+        string password = UserLogic.InterceptPassword("Please enter your password to delete your account: ");
+        if (!UserLogic.CheckIfPasswordsMatch(password))
+        {
+            ShowInvalidChoiceWithMsg("Wrong password. Your account was not deleted.", 2000);
+            return false;
+        }
+        UserLogic.DeleteCustomer(UserLogic.CurrentAccount!);
+        UserLogic.Logout();
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("Your account has been deleted.");
+        Console.ResetColor();
+        Thread.Sleep(2000);
+        return true;
     }
 
     private static void ShowInvalidChoiceWithMsg(string msg, int timeout)
