@@ -1,8 +1,8 @@
 public static class AdminFunctions
 {
-    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and edit the floor plan", "View and manage customers", "View and edit reservations", "Back to main menu"];
+    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and edit the floor plan", "View and manage customers", "View and edit reservations", "Delete Customer", "Back to main menu"];
     
-    public static void ShowCustomers()
+    public static bool ShowCustomers()
     {
         List<UserModel> customers = new List<UserModel>();
         foreach (UserModel user in UserLogic.GetAllCustomers_ExceptPassword())
@@ -19,7 +19,7 @@ public static class AdminFunctions
             Console.WriteLine("No customers found.");
             Console.WriteLine("Press any key to return to the admin menu...");
             Console.ReadKey();
-            return;
+            return false;
         }
 
         Console.WriteLine($"List of Customers (Amount: {customers.Count}):");
@@ -31,12 +31,21 @@ public static class AdminFunctions
             Console.WriteLine($"Phone Number: {customer.PhoneNumber}");
             Console.WriteLine("-----------------------------");
         }
+        return true;
+    }
 
-        Console.WriteLine("Enter the ID of the customer you want to edit, or type 'q' to return to the main menu:");
+    public static UserModel SelectCustomer()
+    {
+        if (!ShowCustomers())
+        {
+            return null;
+        }
+
+        Console.WriteLine("Enter the ID of the customer you want to choose, or type 'q' to return to the main menu:");
         string input = Console.ReadLine();
         if (input.ToLower() == "q")
         {
-            return;
+            return null;
         }
 
         if (int.TryParse(input, out int customerId))
@@ -49,16 +58,25 @@ public static class AdminFunctions
                 Console.WriteLine("No customer found with the provided ID.");
                 Console.WriteLine("Press any key to return...");
                 Console.ReadKey();
+                return null;
             }
-            else
-            {
-                Console.Clear();
-                EditCustomer(customer);
-            }
+
+            Console.Clear();
+            return customer;
         }
-        else
+
+        Console.WriteLine("Invalid input.");
+        Console.WriteLine("Press any key to return...");
+        Console.ReadKey();
+        return null;
+    }
+
+    public static void EditCustomers()
+    {
+        UserModel customer = SelectCustomer();
+        if (customer != null)
         {
-            Console.WriteLine("Invalid input.");
+            EditCustomer(customer);
         }
     }
 
@@ -88,6 +106,7 @@ public static class AdminFunctions
                 }
                 UserLogic.UpdateFirstName(customer, newFirstName.Trim());
                 Console.WriteLine("First name updated successfully.");
+                Console.ReadKey();
                 Console.Clear();
                 return;
             }
@@ -104,6 +123,7 @@ public static class AdminFunctions
                 }
                 UserLogic.UpdateLastName(customer, newLastName.Trim());
                 Console.WriteLine("Last name updated successfully.");
+                Console.ReadKey();
                 Console.Clear();
                 return;
             }
@@ -120,6 +140,7 @@ public static class AdminFunctions
                 }
                 UserLogic.UpdateEmail(customer, newEmail.Trim());
                 Console.WriteLine("Email successfully updated.");
+                Console.ReadKey();
                 Console.Clear();
                 return;
             }
@@ -136,6 +157,7 @@ public static class AdminFunctions
                 }
                 UserLogic.UpdatePhoneNumber(customer, newPhoneNumber.Trim());
                 Console.WriteLine("Phone number updated successfully.");
+                Console.ReadKey();
                 Console.Clear();
                 return;
             }
@@ -146,8 +168,50 @@ public static class AdminFunctions
             else
             {
                 Console.WriteLine("Invalid option. Please choose 1 to 5.");
+                Console.ReadKey();
                 Console.Clear();
             }
+        }
+    }
+
+    public static void DeleteCustomer()
+    {
+        UserModel customer = SelectCustomer();
+        if (customer != null)
+        {
+            if (UserLogic.HasReservations(customer))
+            {
+                Console.WriteLine("This customer's account has existing reservations. Deleting their account will also delete their reservations.");
+            }
+            Console.WriteLine($"Deleting this customer's account will remove all their data, Are you sure you want to delete the customer's account: {customer.FirstName} {customer.LastName}? (y/n): ");
+
+            string confirmation = Console.ReadLine()?.Trim().ToLower();
+            if(confirmation == null)
+            {
+                Console.WriteLine("Invalid input. Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
+                Console.ReadKey();
+                Console.Clear();
+                return;
+            }
+            if (confirmation.ToLower() == "y")
+            {
+                UserLogic.DeleteCustomer(customer);
+                Console.WriteLine("Customer deleted successfully.");
+                Console.WriteLine("Press any key to continue...");
+            }
+            else if (confirmation.ToLower() == "n")
+            {
+                Console.WriteLine("Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
+            }
+            else
+            {
+                Console.WriteLine("Invalid input. Deletion cancelled.");
+                Console.WriteLine("Press any key to continue...");
+            }
+            Console.ReadKey();
+            Console.Clear();
         }
     }
     public static void ShowReservations()
@@ -337,12 +401,15 @@ public static class AdminFunctions
                     FloorPlanUI.Show();
                     break;
                 case 2:
-                    ShowCustomers();
+                    EditCustomers();
                     break;
                 case 3:
                     ShowReservations();
                     break;
                 case 4:
+                    DeleteCustomer();
+                    return;
+                case 5:
                     return;
             }
         }
