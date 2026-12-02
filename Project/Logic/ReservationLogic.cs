@@ -21,7 +21,8 @@ public class ReservationLogic
             reservation.PartySize,
             reservation.Date,
             reservation.TimeSlot,
-            reservation.TableId);
+            reservation.TableId,
+            reservation.HotSeatIDs);
     }
 
     public static List<TableModel> GetTablesForReservation(int partySize)
@@ -72,11 +73,36 @@ public class ReservationLogic
         {
             if (existing.TimeSlot == reservation.TimeSlot)
             {
-                reservedTableIds.Add(existing.TableId);
+                if (existing.TableId.HasValue)
+                    reservedTableIds.Add(existing.TableId.Value);
             }
         }
 
         return reservedTableIds;
+    }
+
+    public static List<int> GetReservedHotSeatIds(string date, string timeSlot, long? ignoreReservationId = null)
+    {
+        return ReservationAccess.GetAllByDate(date)
+            .Where(reservation => reservation.TimeSlot == timeSlot && reservation.Id != ignoreReservationId)
+            .SelectMany(reservation => ParseHotSeatIds(reservation.HotSeatIDs))
+            .Distinct()
+            .ToList();
+    }
+
+    public static List<int> ParseHotSeatIds(string? hotSeatIds)
+    {
+        var ids = new List<int>();
+        if (hotSeatIds == null)
+            return ids;
+
+        foreach (var part in hotSeatIds.Split(','))
+        {
+            if (int.TryParse(part.Trim().TrimStart('H', 'h'), out var id) && !ids.Contains(id))
+                ids.Add(id);
+        }
+
+        return ids;
     }
 
     public static bool IsValidateDate(string date)

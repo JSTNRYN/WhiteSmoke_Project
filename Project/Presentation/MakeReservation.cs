@@ -57,61 +57,76 @@ public static class MakeReservation
             int.TryParse(partySizeInput, out partySize);
         }
 
-        List<TableModel> tables = ReservationLogic.GetTablesForReservation(partySize);
-        if (tables.Count == 0)
-        {
-            Console.Clear();
-            Console.WriteLine("No tables have enough seats for this party size.");
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey(true);
-            return;
-        }
-
         ReservationModel reservation = new ReservationModel
         {
             Date = dateInput,
             TimeSlot = timeInput
         };
 
+        List<TableModel> tables = TableLogic.GetAllTables();
         List<long> reservedTableIds = ReservationLogic.GetReservedTableIds(reservation);
-        List<TableModel> availableTables = tables.Where(table => !reservedTableIds.Contains(table.Id)).ToList();
-
+        List<TableModel> availableTables = tables
+            .Where(table => table.Capacity >= partySize && !reservedTableIds.Contains(table.Id))
+            .ToList();
+        List<int> reservedHotSeatIds = ReservationLogic.GetReservedHotSeatIds(dateInput, timeInput);
+        List<int> availableHotSeatIds = Enumerable.Range(1, FloorPlanUI.HotSeatCount).Except(reservedHotSeatIds).ToList();
+        List<long> unavailableTableIds = tables
+            .Where(table => table.Capacity < partySize || reservedTableIds.Contains(table.Id))
+            .Select(table => (long)table.Id)
+            .ToList();
         TableModel? selectedTable = null;
-        while (selectedTable == null)
+        string? selectedHotSeatIds = null;
+        if (availableTables.Count == 0 && availableHotSeatIds.Count < partySize)
+        {
+            Console.WriteLine("No table or hot seat combination is available for this date and time.");
+            Console.WriteLine("Press any key to continue...");
+            Console.ReadKey(true);
+            return;
+        }
+
+        while (selectedTable == null && selectedHotSeatIds == null)
         {
             Console.Clear();
-            Console.WriteLine($"Tables for {dateInput} at {timeInput} (party size: {partySize}):");
-            FloorPlanUI.DrawReservationFloorPlan(tables, reservedTableIds);
+            Console.WriteLine($"Choose seating for {dateInput} at {timeInput} ({partySize} guests):");
+            FloorPlanUI.DrawReservationFloorPlan(tables, unavailableTableIds, reservedHotSeatIds);
+            Console.WriteLine();
             Console.ForegroundColor = ConsoleColor.Green;
             Console.Write("Green = available");
             Console.ResetColor();
             Console.Write("; ");
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("red = already reserved.");
+            Console.WriteLine("red = unavailable.");
             Console.ResetColor();
-            if (availableTables.Count == 0)
+            Console.WriteLine("Choose a table as T<number> (for example T2), or one hot seat per guest as H<number>s (for example H1,H2).");
+            Console.WriteLine(_toCancel);
+            Console.Write("Your choice: ");
+            string input = Console.ReadLine() ?? string.Empty;
+            if (IsCancel(input)) { Console.WriteLine(_cancelled); return; }
+            string choice = input.Trim();
+
+            if (choice.StartsWith("T", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(choice[1..], out int tableId))
             {
-                Console.WriteLine("No tables are available for this date and time.");
-                Console.WriteLine("Press any key to continue...");
-                Console.ReadKey(true);
-                return;
-            }
-            Console.Write("Enter the table number: ");
-            string tableInput = Console.ReadLine() ?? string.Empty;
-            if (IsCancel(tableInput)) { Console.WriteLine(_cancelled); return; }
-            if (!int.TryParse(tableInput, out int selectedId))
-            {
-                Console.WriteLine("You must pick a table number.");
+                selectedTable = availableTables.FirstOrDefault(table => table.Id == tableId);
+                if (selectedTable == null)
+                    Console.WriteLine("That table is unavailable, too small, or does not exist.");
                 continue;
             }
-            selectedTable = availableTables.FirstOrDefault(table => table.Id == selectedId);
-            if (selectedTable == null)
+
+            string[] seatValues = choice.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (seatValues.Length == partySize
+                && seatValues.All(value => value.Length >= 2 && value.StartsWith("H", StringComparison.OrdinalIgnoreCase)
+                    && int.TryParse(value[1..], out _)))
             {
-                bool isReserved = reservedTableIds.Contains(selectedId);
-                Console.WriteLine(isReserved
-                    ? "That table is already reserved for this date and time. Choose a green table."
-                    : "Table number does not exist or is too small for your party.");
+                List<int> chosenSeats = seatValues.Select(value => int.Parse(value[1..])).ToList();
+                if (chosenSeats.Distinct().Count() == partySize && chosenSeats.All(availableHotSeatIds.Contains))
+                {
+                    selectedHotSeatIds = string.Join(",", chosenSeats.OrderBy(id => id));
+                    continue;
+                }
             }
+
+            Console.WriteLine("Enter one available table or exactly one available hot seat per guest.");
         }
 
         List<OrderLineModel>? orderLines = OrderView.AskForOrder();
@@ -121,7 +136,8 @@ public static class MakeReservation
             Date = dateInput,
             TimeSlot = timeInput,
             PartySize = partySize,
-            TableId = selectedTable.Id
+            TableId = selectedTable?.Id,
+            HotSeatIDs = selectedHotSeatIds
         }, orderLines);
     }
 
@@ -132,7 +148,10 @@ public static class MakeReservation
         Console.WriteLine($"Date:     {reservation.Date}");
         Console.WriteLine($"Time:     {reservation.TimeSlot}");
         Console.WriteLine($"Guests:   {reservation.PartySize}");
-        Console.WriteLine($"Table:    #{reservation.TableId}");
+        if (reservation.TableId.HasValue)
+            Console.WriteLine($"Table:    #{reservation.TableId}");
+        else
+            Console.WriteLine($"Hot seats: {string.Join(", ", ReservationLogic.ParseHotSeatIds(reservation.HotSeatIDs).Select(id => $"H{id}"))}");
         if (orderLines.Count > 0)
         {
             Console.WriteLine("Order items:");

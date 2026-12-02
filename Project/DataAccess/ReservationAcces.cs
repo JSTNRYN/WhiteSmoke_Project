@@ -6,9 +6,9 @@ public static class ReservationAccess
     private static string _table = "Reservation";
 
 
-    public static long Write(UserModel user, Int64 partySize, string date, string timeslot, Int64 table)
+    public static long Write(UserModel user, Int64 partySize, string date, string timeslot, Int64? table, string? hotSeatIds)
     {
-        string query = $"INSERT INTO {_table} (Timeslot, Date, PartySize, UserID, TableID) VALUES (@Timeslot, @Date, @PartySize, @UserID, @TableID) RETURNING ID";
+        string query = $"INSERT INTO {_table} (Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs) VALUES (@Timeslot, @Date, @PartySize, @UserID, @TableID, @HotSeatIDs) RETURNING ID";
         using var connection = Database.CreateConnection();
         connection.Open();
         return connection.ExecuteScalar<long>(query, new
@@ -17,7 +17,8 @@ public static class ReservationAccess
             Date = date,
             PartySize = partySize,
             UserID = user.Id,
-            TableID = table
+            TableID = table,
+            HotSeatIDs = hotSeatIds
         });
     }
 
@@ -64,7 +65,7 @@ public static class ReservationAccess
 
     public static void Update(ReservationModel reservation)
     {
-        string query = $"UPDATE {_table} SET Timeslot = @TimeSlot, Date = @Date, PartySize = @PartySize, TableID = @TableId WHERE ID = @Id";
+        string query = $"UPDATE {_table} SET Timeslot = @TimeSlot, Date = @Date, PartySize = @PartySize, TableID = @TableId, HotSeatIDs = @HotSeatIDs WHERE ID = @Id";
         using var connection = Database.CreateConnection();
         connection.Open();
         connection.Execute(query, reservation);
