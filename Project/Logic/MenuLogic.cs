@@ -1,5 +1,15 @@
 public class MenuLogic
 {
+    public static void Update(MenuItemModel item)
+    {
+        MenuItemAccess.Update(item);
+    }
+
+    public static MenuItemModel? FindById(int id)
+    {
+        return MenuItemAccess.FindById(id);
+    }
+
     public static bool IsAdultItem(MenuItemModel item)
     {
         return item.Adult
@@ -62,7 +72,9 @@ public class MenuLogic
 
     public static List<MenuItemModel> GetNonAdminMenuItems()
     {
-        return GetMenuItemsForDisplay();
+        return GetMenuItemsForDisplay()
+            .Where(item => item.IsViewable)
+            .ToList();
     }
 
 
