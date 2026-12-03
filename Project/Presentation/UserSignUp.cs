@@ -1,13 +1,11 @@
 namespace Project.Presentation;
 public class UserSignUp
 {
-    private static UserLogic _userLogic = new UserLogic();
+    private static readonly UserLogic _userLogic = new();
 
     public static void Start()
     {
-        Console.Clear();
         Console.WriteLine("Account Sign up\n");
-        Console.WriteLine("Press q and enter to go back");
 
         string firstName = AskFirstName() ?? string.Empty;
         if (IsQuit(firstName)) return;
@@ -73,64 +71,29 @@ public class UserSignUp
         return Console.ReadLine();
     }
 
-    public static string? AskFirstName()
+    private static string AskValid(string prompt, Func<string, bool> validate, string error)
     {
-        Console.Write("Please enter your first name: ");
-        return Console.ReadLine();
-    }
-
-    public static string? AskLastName()
-    {
-        Console.Write("Please enter your last name: ");
-        return Console.ReadLine();
-    }
-
-    public static DateTime? AskDateOfBirth()
-    {
-        const string format = "dd-MM-yyyy";
-
         while (true)
         {
-            Console.Write($"Date of birth ({format}): ");
-            string? input = Console.ReadLine();
-            if (IsQuit(input)) return null;
-
-            if (DateTime.TryParseExact(input, format, null, System.Globalization.DateTimeStyles.None, out DateTime date)
-                && date.Date <= DateTime.Today
-                && date.Date >= DateTime.Today.AddYears(-120))
-            {
-                return date.Date;
-            }
-
-            ShowError($"Please enter a valid date in {format} format.");
+            Console.Write(prompt);
+            string input = (Console.ReadLine() ?? string.Empty).Trim();
+            if (validate(input)) return input;
+            ShowError(error);
         }
     }
 
-    public static string? AskPassword()
+    private static string AskEmail()
     {
-        string specialCharacters = "!@#$%&*";
         while (true)
         {
-            Console.Write("Please enter your password: ");
-            string? password = Console.ReadLine();
-            if (password is null || IsQuit(password))
-            {
-                return null;
-            }
-            bool hasSpecialChar = password.Any(ch => specialCharacters.Contains(ch));
-
-            if (password.Length < 6 || !hasSpecialChar)
-            {
-                ShowError("Password must be at least 6 characters and contain a special character!");
-            }
-            else
-            {
-                return password;
-            }
+            Console.Write("Please enter your e-mail: ");
+            string email = (Console.ReadLine() ?? string.Empty).Trim().ToLowerInvariant();
+            if (UserLogic.ValidateEmail(email)) return email;
+            ShowError(UserLogic.EmailExists(email) ? "This email is already registered!" : "Invalid email format!");
         }
     }
 
-    public static string? AskPhoneNumber()
+    private static DateTime AskDateOfBirth()
     {
         while (true)
         {
