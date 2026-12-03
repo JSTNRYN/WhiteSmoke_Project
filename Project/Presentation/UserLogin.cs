@@ -18,31 +18,26 @@ static class UserLogin
     public static string InterceptPassword()
     {
         Console.Write("Please enter your password: ");
-        string password = "";
+        string password = string.Empty;
         while (true)
         {
-            ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+            ConsoleKeyInfo key = Console.ReadKey(true);
             if (key.Key == ConsoleKey.Enter)
             {
                 Console.WriteLine();
-                break;
+                return password;
             }
-            if (key.Key == ConsoleKey.Backspace)
+            if (key.Key == ConsoleKey.Backspace && password.Length > 0)
             {
-                if (password.Length > 0)
-                {
-                    password = password.Substring(0, password.Length - 1);
-                    Console.Write("\b \b");
-                }
-                continue;
+                password = password[..^1];
+                Console.Write("\b \b");
             }
-            if (!char.IsControl(key.KeyChar))
+            else if (!char.IsControl(key.KeyChar))
             {
                 password += key.KeyChar;
                 Console.Write('*');
             }
         }
-        return password;
     }
 
     private static void ShowError(string message)

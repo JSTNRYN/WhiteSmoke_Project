@@ -1,10 +1,5 @@
 public static class OrderLogic
 {
-    public static double GetTotal(OrderModel order)
-    {
-        return GetTotal(order.Lines);
-    }
-
     public static double GetTotal(List<OrderLineModel> orderLines)
     {
         double total = 0;
@@ -15,14 +10,9 @@ public static class OrderLogic
         return total;
     }
 
-    public static void Save(OrderModel order)
-    {
-        OrderAccess.Save(order);
-    }
-
     public static void Save(long reservationId, List<OrderLineModel> orderLines)
     {
-        OrderAccess.Save(new OrderModel(reservationId, orderLines));
+        OrderAccess.Save(reservationId, orderLines);
     }
 
     public static List<OrderLineModel> GetOrder(long reservationId)

@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using Dapper;
 
 public static class MenuItemAccess
@@ -19,16 +18,16 @@ public static class MenuItemAccess
     public static int Update(MenuItemModel item)
     {
         using var connection = Database.CreateConnection();
+        connection.Open();
         string query = $"UPDATE {_table} SET MENU=@Menu, NAME=@Name, CATEGORY=@Category, UNITPRICE=@UnitPrice, DESCRIPTION=@Description, ADULT=@Adult, IsViewable=@IsViewable WHERE ID=@Id";
-        
         return connection.Execute(query, item);
     }
 
     public static MenuItemModel? FindById(int id)
     {
         using var connection = Database.CreateConnection();
-        string sql = $"SELECT * FROM {_table} WHERE ID = @Id";
-
-        return connection.QueryFirstOrDefault<MenuItemModel>(sql, new { Id = id });
+        connection.Open();
+        return connection.QueryFirstOrDefault<MenuItemModel>(
+            "SELECT * FROM MenuItem WHERE ID = @Id", new { Id = id });
     }
 }
