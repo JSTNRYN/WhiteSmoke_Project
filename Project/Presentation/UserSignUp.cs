@@ -137,7 +137,7 @@ public class UserSignUp
             Console.Write("Please enter your phone number: ");
             string? input = Console.ReadLine().Trim();
             if (IsQuit(input)) return null;
-            // Spaties en streepjes weghalen
+            // Alle spaties weghalen
             string phoneNumber = input.Replace(" ", "");
             if (!UserLogic.ValidatePhoneNumber(phoneNumber))
             {
