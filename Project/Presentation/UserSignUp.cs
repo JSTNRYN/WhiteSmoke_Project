@@ -48,11 +48,18 @@ public class UserSignUp
 
         string? phoneNumber = AskPhoneNumber();
         if (phoneNumber == null) return;
-
-        string password = UserLogic.InterceptPassword("Please enter your password: ");
-        if (IsQuit(password)) return;
-
-        _userLogic.CreateAccount(firstName, lastName, email, phoneNumber, password, dateOfBirth.Value);
+        while (true)
+        {
+            string password = UserLogic.InterceptPassword("Please enter your password: ").Trim();
+            if (IsQuit(password)) return;
+            if (!UserLogic.ValidatePassword(password))
+            {
+                UserLogin.ShowError("Your password must be at least 6 characters and contain a special character.");
+                continue;
+            }
+            _userLogic.CreateAccount(firstName, lastName, email, phoneNumber, password, dateOfBirth.Value);
+            break;
+        }
     }
 
     private static bool IsQuit(string? input)
@@ -128,39 +135,14 @@ public class UserSignUp
         while (true)
         {
             Console.Write("Please enter your phone number: ");
-            string? phoneNumber = Console.ReadLine();
-            if (IsQuit(phoneNumber)) return null;
-
-            if (string.IsNullOrWhiteSpace(phoneNumber))
+            string? input = Console.ReadLine().Trim();
+            if (IsQuit(input)) return null;
+            // Spaties en streepjes weghalen
+            string phoneNumber = input.Replace(" ", "");
+            if (!UserLogic.ValidatePhoneNumber(phoneNumber))
             {
-                ShowError("Invalid phone number!");
+                ShowError("Invalid phone number");
                 continue;
-            }
-
-            bool isInternational = phoneNumber.StartsWith("+");
-            string digits = isInternational ? phoneNumber.Substring(1) : phoneNumber;
-
-            if (!digits.All(char.IsDigit))
-            {
-                ShowError("Invalid phone number!");
-                continue;
-            }
-
-            if (isInternational)
-            {
-                if (digits.Length != 11)
-                {
-                    ShowError("Invalid phone number!");
-                    continue;
-                }
-            }
-            else
-            {
-                if (digits.Length != 10 || !digits.StartsWith("0"))
-                {
-                    ShowError("Invalid phone number!");
-                    continue;
-                }
             }
 
             return phoneNumber;

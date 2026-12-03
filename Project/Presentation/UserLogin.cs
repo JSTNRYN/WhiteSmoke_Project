@@ -45,7 +45,7 @@ static class UserLogin
         return password;
     }
 
-    private static void ShowError(string message)
+    public static void ShowError(string message)
     {
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine($"\n{message}");

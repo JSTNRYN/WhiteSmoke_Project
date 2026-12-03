@@ -121,6 +121,15 @@ public class UserLogic
         {
             return false;
         }
+        
+        // Minimaal 5 tekens voor de @ en tussen de @ en de .
+        int lengthBeforeAt = atPosition;
+        int lengthBetweenAtAndDot = dotPosition - atPosition - 1;
+
+        if (lengthBeforeAt < 5 || lengthBetweenAtAndDot < 5)
+        {
+            return false;
+        }
 
         // Tekst na de .
         if (dotPosition == email.Length - 1)
@@ -303,5 +312,35 @@ public class UserLogic
     public static UserModel GetCustomerById(long id)
     {
         return UserAccess.GetById(id);
+    }
+
+    public static bool ValidatePassword(string password)
+    {
+        bool lengthCheck = false;
+        bool symbolCheck = false;
+        var symbols = new List<char>
+        {
+            '#', '@', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '.', '/',
+            '!', '?', '~', '`', '-', '_', '=', '+', '[', ']', '{', '}',
+            '|', '\\', ':', ';', '<', '>'
+        };
+        if (password.Length > 5)
+        {
+            lengthCheck = true;
+        }
+        foreach (var character in password)
+        {
+            if (symbols.Contains(character))
+            {
+                symbolCheck = true;
+                break;
+            }
+        }
+
+        if (lengthCheck && symbolCheck)
+        {
+            return true;
+        }
+        return false;
     }
 }
