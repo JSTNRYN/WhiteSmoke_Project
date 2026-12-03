@@ -273,7 +273,6 @@ public class UserLogic
     public static void UpdateDob(UserModel customer, string newDob)
     {
         UserAccess.UpdateDob(customer, newDob);
-        // Hier wordt de string newDob ge-convert naar een DateTime via Parse
         customer.DateOfBirth = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
     }
 
@@ -281,7 +280,7 @@ public class UserLogic
     {
         foreach (ReservationModel reservation in ReservationLogic.GetWithUserID(customer.Id))
         {
-            foreach (OrderLineModel line in ReservationLogic.GetOrder(reservation.Id))
+                foreach (OrderLineModel line in OrderLogic.GetOrder(reservation.Id))
             {
                 if (MenuLogic.IsAdultItem(line.MenuItem)) return true;
             }
