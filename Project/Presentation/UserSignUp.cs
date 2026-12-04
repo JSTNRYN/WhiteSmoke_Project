@@ -50,7 +50,7 @@ public class UserSignUp
         if (phoneNumber == null) return;
         while (true)
         {
-            string password = UserLogic.InterceptPassword("Please enter your password: ").Trim();
+            string password = UserLogic.InterceptPassword("Please enter your password (min. 6 characters, including a special character): ").Trim();
             if (IsQuit(password)) return;
             if (!UserLogic.ValidatePassword(password))
             {
@@ -69,19 +69,19 @@ public class UserSignUp
 
     public static string? AskEmail()
     {
-        Console.Write("Please enter your e-mail: ");
+        Console.Write("Please enter your e-mail (name@domain.com): ");
         return Console.ReadLine();
     }
 
     public static string? AskFirstName()
     {
-        Console.Write("Please enter your first name: ");
+        Console.Write("Please enter your first name (letters and spaces only, at least 2 characters): ");
         return Console.ReadLine();
     }
 
     public static string? AskLastName()
     {
-        Console.Write("Please enter your last name: ");
+        Console.Write("Please enter your last name (letters and spaces only, at least 2 characters): ");
         return Console.ReadLine();
     }
 
@@ -91,7 +91,7 @@ public class UserSignUp
 
         while (true)
         {
-            Console.Write($"Date of birth ({format}): ");
+            Console.Write("Date of birth (DD-MM-YYYY): ");
             string? input = Console.ReadLine();
             if (IsQuit(input)) return null;
 
@@ -102,7 +102,7 @@ public class UserSignUp
                 return date.Date;
             }
 
-            ShowError($"Please enter a valid date in {format} format.");
+            ShowError("Invalid date. Use DD-MM-YYYY, and the date can't be in the future.");
         }
     }
 
@@ -112,14 +112,14 @@ public class UserSignUp
     {
         while (true)
         {
-            Console.Write("Please enter your phone number: ");
+            Console.Write("Please enter your phone number (+31612345678 or 0612345678): ");
             string? input = Console.ReadLine().Trim();
             if (IsQuit(input)) return null;
             // Alle spaties weghalen
             string phoneNumber = input.Replace(" ", "");
             if (!UserLogic.ValidatePhoneNumber(phoneNumber))
             {
-                ShowError("Invalid phone number");
+                ShowError("Invalid phone number. Use a format like +31612345678, or 0612345678");
                 continue;
             }
 
