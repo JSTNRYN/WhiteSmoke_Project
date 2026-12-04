@@ -131,12 +131,6 @@ public class UserLogic
         // de . Komt na de @, met tekst ertussen
         bool dotAfterAt = dotPosition >= atPosition + 2;
 
-        // minimaal 5 tekens voor de @
-        bool enoughBeforeAt = atPosition >= 5;
-
-        // minimaal 5 tekens tussen de @ en de .
-        bool enoughBetweenAtAndDot = dotPosition - atPosition - 1 >= 5;
-
         // tekst na de .
         bool hasTextAfterDot = dotPosition < email.Length - 1;
 
@@ -144,8 +138,6 @@ public class UserLogic
                && hasTextBeforeAt
                && hasOneAt
                && dotAfterAt
-               && enoughBeforeAt
-               && enoughBetweenAtAndDot
                && hasTextAfterDot;
     }
     public static bool ValidatePhoneNumber(string? phoneNumber)
