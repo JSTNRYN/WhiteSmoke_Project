@@ -223,7 +223,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
 
     private static string AskNewPassword()
     {
-        string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ");
+        string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ").Trim();
         if (!UserLogic.CheckIfPasswordsMatch(oldPassword))
         {
             ShowInvalidChoiceWithMsg("Your old password was wrong.", 2000);
@@ -231,11 +231,11 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
         }
 
         const string newPasswordPrompt = "Please enter your new password (min. 6 characters, including a special character): ";
-        string newPassword = UserLogic.InterceptPassword(newPasswordPrompt);
+        string newPassword = UserLogic.InterceptPassword(newPasswordPrompt).Trim();
         while (!UserLogic.ValidatePassword(newPassword))
         {
             ShowInvalidChoiceWithMsg("Password does not meet the requirements!", 2000);
-            newPassword = UserLogic.InterceptPassword(newPasswordPrompt);
+            newPassword = UserLogic.InterceptPassword(newPasswordPrompt).Trim();
         }
 
         return newPassword;

@@ -10,29 +10,38 @@ static class UserLogin
         Console.WriteLine("Account Login\n");
         Console.WriteLine("Press q and enter to go back");
 
+        string email;
         while (true)
         {
-            string email = (UserSignUp.AskEmail() ?? string.Empty).Trim().ToLowerInvariant();
+            email = (UserSignUp.AskEmail() ?? string.Empty).Trim().ToLowerInvariant();
             if (IsQuit(email)) return;
-            while (!IsValidEmailFormat(email))
+
+            if (!UserLogic.IsValidEmailFormat(email))
             {
                 ShowError("Invalid email format!");
-                email = (UserSignUp.AskEmail() ?? string.Empty).Trim().ToLowerInvariant();
-                if (IsQuit(email)) return;
+                continue;
             }
 
+            if (!UserLogic.EmailExists(email))
+            {
+                ShowError("No account found with this email.");
+                continue;
+            }
+
+            break;
+        }
+
+        while (true)
+        {
             string password = UserLogic.InterceptPassword("Please enter your password: ").Trim();
             if (IsQuit(password)) return;
 
             UserModel? account = UserLogic.CheckLogin(email, password);
-            if (account != null) return; // logged in
+            if (account != null) return; // ingelogd
 
-            ShowError("No account found with that email and password combination.");
+            ShowError("Wrong password, please try again.");
         }
     }
-
-    private static bool IsValidEmailFormat(string email) =>
-        UserLogic.EmailExists(email) || UserLogic.ValidateEmail(email);
 
     private static bool IsQuit(string? input) =>
         input?.Trim().ToLower() == "q";
