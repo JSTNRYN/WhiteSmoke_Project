@@ -94,51 +94,51 @@ public class UserLogic
         return UserAccess.GetByEmail(email) != null;
     }
 
-    private static bool IsValidEmailFormat(string? email)
+    private static readonly List<char> SpecialChars = new()
     {
-        // Leeg of null mag niet (moet eerst, anders crasht de rest)
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            return false;
-        }
+        '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
+        '!', '?', '~', '`', '=', '[', ']', '{', '}',
+        '|', '\\', ':', ';', '<', '>', ' '
+    };
 
-        var specialchars = new List<char>
-        {
-            '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
-            '!', '?', '~', '`', '=', '[', ']', '{', '}',
-            '|', '\\', ':', ';', '<', '>', ' '
-        };
+    public static bool IsValidEmailFormat(string email)
+    {
+        email ??= string.Empty;
 
-        int atPosition = email.IndexOf('@');
-        int dotPosition = email.LastIndexOf('.');
-
-        // geen speciale tekens
-        bool noSpecialChars = true;
-        foreach (char character in email)
-        {
-            if (specialchars.Contains(character))
-            {
-                noSpecialChars = false;
-            }
-        }
-
+        // onderdelen van het e-mailadres
+        string[] parts = email.Split('@');
         // tekst voor de @
-        bool hasTextBeforeAt = atPosition >= 1;
-
-        // je mag maar een @ hebben
-        bool hasOneAt = atPosition == email.LastIndexOf('@');
-
-        // de . Komt na de @, met tekst ertussen
-        bool dotAfterAt = dotPosition >= atPosition + 2;
-
+        string name = parts[0];
+        // tekst na de @ (leeg als er geen @ is)
+        string domain = parts.Length > 1 ? parts[^1] : string.Empty;
+        int lastDot = domain.LastIndexOf('.');
+        // tekst tussen de @ en de .
+        string domainName = lastDot == -1 ? string.Empty : domain[..lastDot];
         // tekst na de .
-        bool hasTextAfterDot = dotPosition < email.Length - 1;
+        string extension = lastDot == -1 ? string.Empty : domain[(lastDot + 1)..];
 
-        return noSpecialChars
-               && hasTextBeforeAt
+        // niet leeg
+        bool notEmpty = !string.IsNullOrWhiteSpace(email);
+        // geen ongeldige tekens
+        bool noInvalidChars = !email.Any(c => SpecialChars.Contains(c));
+        // precies een @
+        bool hasOneAt = parts.Length == 2;
+        // naam minimaal 3 tekens
+        bool nameLongEnough = name.Length >= 3;
+        // de . komt na de @, met tekst ertussen
+        bool hasDotAfterAt = lastDot != -1;
+        // domeinnaam minimaal 2 tekens
+        bool domainNameLongEnough = domainName.Length >= 2;
+        // extensie minimaal 2 tekens
+        bool extensionLongEnough = extension.Length >= 2;
+
+        return notEmpty
+               && noInvalidChars
                && hasOneAt
-               && dotAfterAt
-               && hasTextAfterDot;
+               && nameLongEnough
+               && hasDotAfterAt
+               && domainNameLongEnough
+               && extensionLongEnough;
     }
     public static bool ValidatePhoneNumber(string? phoneNumber)
     {
