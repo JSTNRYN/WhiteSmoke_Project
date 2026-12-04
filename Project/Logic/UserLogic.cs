@@ -116,7 +116,6 @@ public class UserLogic
         string domainName = lastDot == -1 ? string.Empty : domain[..lastDot];
         // tekst na de .
         string extension = lastDot == -1 ? string.Empty : domain[(lastDot + 1)..];
-
         // niet leeg
         bool notEmpty = !string.IsNullOrWhiteSpace(email);
         // geen ongeldige tekens
@@ -131,6 +130,8 @@ public class UserLogic
         bool domainNameLongEnough = domainName.Length >= 2;
         // extensie minimaal 2 tekens
         bool extensionLongEnough = extension.Length >= 2;
+        // geen twee punten naast elkaar
+        bool noDoubleDots = !email.Contains("..");
 
         return notEmpty
                && noInvalidChars
@@ -138,7 +139,8 @@ public class UserLogic
                && nameLongEnough
                && hasDotAfterAt
                && domainNameLongEnough
-               && extensionLongEnough;
+               && extensionLongEnough
+               && noDoubleDots;
     }
     public static bool ValidatePhoneNumber(string? phoneNumber)
     {
@@ -200,21 +202,37 @@ public class UserLogic
 
     public static bool ValidateName(string? name)
     {
+        // niet leeg
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        name = name.Trim();
+
         var list = new List<char> {'0','1','2','3','4','5','6','7','8','9'};
         var list2 = new List<char>
         {
             '#', '@', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '.', '/',
             '!', '?', '~', '`', '-', '_', '=', '+', '[', ']', '{', '}',
             '|', '\\', ':', ';', '<', '>'
-        };       
-        foreach (var character in name)
-        {
-           if(list.Contains(character) || list2.Contains(character))
-           {
-               return false;
-           }
-        }
-        return !string.IsNullOrWhiteSpace(name) && name.Trim().Length > 1;
+        };
+
+        // losse woorden van de naam
+        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        // geen cijfers of speciale tekens
+        bool noInvalidChars = !name.Any(c => list.Contains(c) || list2.Contains(c));
+        // minimaal 2 tekens
+        bool longEnough = name.Length > 1;
+        // maximaal 30 tekens
+        bool notTooLong = name.Length <= 30;
+        // maximaal 3 woorden (bijv. "van der Berg")
+        bool notTooManyWords = words.Length <= 3;
+        // geen dubbele spaties
+        bool noDoubleSpaces = !name.Contains("  ");
+
+        return noInvalidChars
+               && longEnough
+               && notTooLong
+               && notTooManyWords
+               && noDoubleSpaces;
     }
 
     public static bool IsLoggedIn()
