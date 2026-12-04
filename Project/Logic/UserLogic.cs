@@ -94,43 +94,54 @@ public class UserLogic
         return UserAccess.GetByEmail(email) != null;
     }
 
-    private static bool IsValidEmailFormat(string? email)
+    private static readonly List<char> SpecialChars = new()
     {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            return false;
-        }
+        '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
+        '!', '?', '~', '`', '=', '[', ']', '{', '}',
+        '|', '\\', ':', ';', '<', '>', ' '
+    };
 
-        int atPosition = email.IndexOf('@');
-        int dotPosition = email.LastIndexOf('.');
+    public static bool IsValidEmailFormat(string email)
+    {
+        email ??= string.Empty;
 
-        // Tekst voor @
-        if (atPosition < 1)
-        {
-            return false;
-        }
+        // onderdelen van het e-mailadres
+        string[] parts = email.Split('@');
+        // tekst voor de @
+        string name = parts[0];
+        // tekst na de @ (leeg als er geen @ is)
+        string domain = parts.Length > 1 ? parts[^1] : string.Empty;
+        int lastDot = domain.LastIndexOf('.');
+        // tekst tussen de @ en de .
+        string domainName = lastDot == -1 ? string.Empty : domain[..lastDot];
+        // tekst na de .
+        string extension = lastDot == -1 ? string.Empty : domain[(lastDot + 1)..];
+        // niet leeg
+        bool notEmpty = !string.IsNullOrWhiteSpace(email);
+        // geen ongeldige tekens
+        bool noInvalidChars = !email.Any(c => SpecialChars.Contains(c));
+        // precies een @
+        bool hasOneAt = parts.Length == 2;
+        // naam minimaal 3 tekens
+        bool nameLongEnough = name.Length >= 3;
+        // de . komt na de @, met tekst ertussen
+        bool hasDotAfterAt = lastDot != -1;
+        // domeinnaam minimaal 2 tekens
+        bool domainNameLongEnough = domainName.Length >= 2;
+        // extensie minimaal 2 tekens
+        bool extensionLongEnough = extension.Length >= 2;
+        // geen twee punten naast elkaar
+        bool noDoubleDots = !email.Contains("..");
 
-        // Je mag maar een @ hebben
-        if (atPosition != email.LastIndexOf('@'))
-        {
-            return false;
-        }
-
-        // Tekst tussen de @ en de .
-        if (dotPosition < atPosition + 2)
-        {
-            return false;
-        }
-
-        // Tekst na de .
-        if (dotPosition == email.Length - 1)
-        {
-            return false;
-        }
-
-        return true;
+        return notEmpty
+               && noInvalidChars
+               && hasOneAt
+               && nameLongEnough
+               && hasDotAfterAt
+               && domainNameLongEnough
+               && extensionLongEnough
+               && noDoubleDots;
     }
-
     public static bool ValidatePhoneNumber(string? phoneNumber)
     {
         if (string.IsNullOrWhiteSpace(phoneNumber))
@@ -191,21 +202,37 @@ public class UserLogic
 
     public static bool ValidateName(string? name)
     {
+        // niet leeg
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        name = name.Trim();
+
         var list = new List<char> {'0','1','2','3','4','5','6','7','8','9'};
         var list2 = new List<char>
         {
             '#', '@', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '.', '/',
             '!', '?', '~', '`', '-', '_', '=', '+', '[', ']', '{', '}',
             '|', '\\', ':', ';', '<', '>'
-        };       
-        foreach (var character in name)
-        {
-           if(list.Contains(character) || list2.Contains(character))
-           {
-               return false;
-           }
-        }
-        return !string.IsNullOrWhiteSpace(name) && name.Trim().Length > 1;
+        };
+
+        // losse woorden van de naam
+        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        // geen cijfers of speciale tekens
+        bool noInvalidChars = !name.Any(c => list.Contains(c) || list2.Contains(c));
+        // minimaal 2 tekens
+        bool longEnough = name.Length > 1;
+        // maximaal 30 tekens
+        bool notTooLong = name.Length <= 30;
+        // maximaal 3 woorden (bijv. "van der Berg")
+        bool notTooManyWords = words.Length <= 3;
+        // geen dubbele spaties
+        bool noDoubleSpaces = !name.Contains("  ");
+
+        return noInvalidChars
+               && longEnough
+               && notTooLong
+               && notTooManyWords
+               && noDoubleSpaces;
     }
 
     public static bool IsLoggedIn()
@@ -302,5 +329,35 @@ public class UserLogic
     public static UserModel GetCustomerById(long id)
     {
         return UserAccess.GetById(id);
+    }
+
+    public static bool ValidatePassword(string password)
+    {
+        bool lengthCheck = false;
+        bool symbolCheck = false;
+        var symbols = new List<char>
+        {
+            '#', '@', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '.', '/',
+            '!', '?', '~', '`', '-', '_', '=', '+', '[', ']', '{', '}',
+            '|', '\\', ':', ';', '<', '>'
+        };
+        if (password.Length > 5)
+        {
+            lengthCheck = true;
+        }
+        foreach (var character in password)
+        {
+            if (symbols.Contains(character))
+            {
+                symbolCheck = true;
+                break;
+            }
+        }
+
+        if (lengthCheck && symbolCheck)
+        {
+            return true;
+        }
+        return false;
     }
 }
