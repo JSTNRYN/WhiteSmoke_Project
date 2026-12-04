@@ -96,6 +96,19 @@ public class UserLogic
 
     private static bool IsValidEmailFormat(string? email)
     {
+        var specialchars = new List<char>
+        {
+            '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
+            '!', '?', '~', '`', '=', '[', ']', '{', '}',
+            '|', '\\', ':', ';', '<', '>', ' '
+        };    
+        foreach (var character in email)
+        {
+            if(specialchars.Contains(character))
+            {
+                return false;
+            }
+        }
         if (string.IsNullOrWhiteSpace(email))
         {
             return false;
