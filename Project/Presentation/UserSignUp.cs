@@ -106,29 +106,7 @@ public class UserSignUp
         }
     }
 
-    public static string? AskPassword()
-    {
-        string specialCharacters = "!@#$%&*";
-        while (true)
-        {
-            Console.Write("Please enter your password: ");
-            string? password = Console.ReadLine();
-            if (password is null || IsQuit(password))
-            {
-                return null;
-            }
-            bool hasSpecialChar = password.Any(ch => specialCharacters.Contains(ch));
-
-            if (password.Length < 6 || !hasSpecialChar)
-            {
-                ShowError("Password must be at least 6 characters and contain a special character!");
-            }
-            else
-            {
-                return password;
-            }
-        }
-    }
+   
 
     public static string? AskPhoneNumber()
     {
