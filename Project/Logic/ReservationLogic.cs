@@ -145,4 +145,75 @@ public class ReservationLogic
         ReservationAccess.Delete(id);
         return true;
     }
+
+    public static string CleanIBAN(string input) => input.Replace(" ", "").ToUpper(); // A IBAN has no spaces and is uppercase
+
+    public static bool IBANLandCodeCheck(string input)
+    {
+        string text = CleanIBAN(input);
+        if (text is null || text == "")
+        {
+            return false;
+        }
+
+        string landCode = text.Substring(0, 2);
+        return landCode == "NL";
+    }
+
+    public static bool IBANLength(string input) => CleanIBAN(input).Length == 18;
+
+    // Valideert of the IBAN wel of niet een ING, ABN AMBRO of Rabobank account is
+    public static bool IBANBankCode(string input)
+    {
+        string text = CleanIBAN(input);
+        string[] dutchBackCodes = ["INGB", "ABNA", "RABO"];
+
+        foreach(string bankCode in dutchBackCodes)
+        {
+            if(text.Contains(bankCode))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /* 
+    Volgens Google:
+        De Modulo-97-check (controlesom).
+        Dit is de belangrijkste wiskundige controle om typfouten te vangen.
+        Het systeem haalt eerst alle spaties weg en verplaatst de eerste vier tekens (landcode + de twee controlecijfers) naar het einde van het nummer.
+        Vervolgens worden alle letters omgezet naar cijfers (A = 10, B = 11, ..., Z = 35). Het enorme getal dat hieruit ontstaat wordt gedeeld door 97.
+        Alleen als de restwaarde exact 1 is, klopt het controlegetal en is de IBAN-structuur geldig.
+    */
+    public static bool IBANValidate(string input)
+    {
+        if (!IBANLength(input) || !IBANLandCodeCheck(input))
+        {
+            return false;
+        }
+
+        string cleanedInput = CleanIBAN(input);
+        string rearranged = cleanedInput[4..] + cleanedInput[..4];
+
+        int remainder = 0;
+        foreach (char character in rearranged)
+        {
+            if (char.IsAsciiDigit(character))
+            {
+                remainder = (remainder * 10 + (character - '0')) % 97;
+            }
+            else if (char.IsAsciiLetterUpper(character))
+            {
+                remainder = (remainder * 100 + character - 'A' + 10) % 97;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return remainder == 1;
+    }
 }
