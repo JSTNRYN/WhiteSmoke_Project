@@ -96,63 +96,58 @@ public class UserLogic
 
     private static bool IsValidEmailFormat(string? email)
     {
-        var specialchars = new List<char>
-        {
-            '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
-            '!', '?', '~', '`', '=', '[', ']', '{', '}',
-            '|', '\\', ':', ';', '<', '>', ' '
-        };    
-        foreach (var character in email)
-        {
-            if(specialchars.Contains(character))
-            {
-                return false;
-            }
-        }
+        // Leeg of null mag niet (moet eerst, anders crasht de rest)
         if (string.IsNullOrWhiteSpace(email))
         {
             return false;
         }
 
+        var specialchars = new List<char>
+        {
+            '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
+            '!', '?', '~', '`', '=', '[', ']', '{', '}',
+            '|', '\\', ':', ';', '<', '>', ' '
+        };
+
         int atPosition = email.IndexOf('@');
         int dotPosition = email.LastIndexOf('.');
 
-        // Tekst voor @
-        if (atPosition < 1)
+        // geen speciale tekens
+        bool noSpecialChars = true;
+        foreach (char character in email)
         {
-            return false;
+            if (specialchars.Contains(character))
+            {
+                noSpecialChars = false;
+            }
         }
 
-        // Je mag maar een @ hebben
-        if (atPosition != email.LastIndexOf('@'))
-        {
-            return false;
-        }
+        // tekst voor de @
+        bool hasTextBeforeAt = atPosition >= 1;
 
-        // Tekst tussen de @ en de .
-        if (dotPosition < atPosition + 2)
-        {
-            return false;
-        }
-        
-        // Minimaal 5 tekens voor de @ en tussen de @ en de .
-        int lengthBeforeAt = atPosition;
-        int lengthBetweenAtAndDot = dotPosition - atPosition - 1;
+        // je mag maar een @ hebben
+        bool hasOneAt = atPosition == email.LastIndexOf('@');
 
-        if (lengthBeforeAt < 5 || lengthBetweenAtAndDot < 5)
-        {
-            return false;
-        }
+        // de . Komt na de @, met tekst ertussen
+        bool dotAfterAt = dotPosition >= atPosition + 2;
 
-        // Tekst na de .
-        if (dotPosition == email.Length - 1)
-        {
-            return false;
-        }
+        // minimaal 5 tekens voor de @
+        bool enoughBeforeAt = atPosition >= 5;
 
-        return true;
+        // minimaal 5 tekens tussen de @ en de .
+        bool enoughBetweenAtAndDot = dotPosition - atPosition - 1 >= 5;
+
+        // tekst na de .
+        bool hasTextAfterDot = dotPosition < email.Length - 1;
+
+        return noSpecialChars
+               && hasTextBeforeAt
+               && hasOneAt
+               && dotAfterAt
+               && enoughBeforeAt
+               && enoughBetweenAtAndDot
+               && hasTextAfterDot;
     }
-
     public static bool ValidatePhoneNumber(string? phoneNumber)
     {
         if (string.IsNullOrWhiteSpace(phoneNumber))

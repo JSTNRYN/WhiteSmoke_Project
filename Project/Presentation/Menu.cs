@@ -229,7 +229,15 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
             ShowInvalidChoiceWithMsg("Your old password was wrong.", 2000);
             return "";
         }
-        return UserLogic.InterceptPassword("Please enter your new password: ");
+
+        string newPassword = UserLogic.InterceptPassword("Please enter your new password: ");
+        while (!UserLogic.ValidatePassword(newPassword))
+        {
+            ShowInvalidChoiceWithMsg("Password does not meet the requirements!", 2000);
+            newPassword = UserLogic.InterceptPassword("Please enter your new password: ");
+        }
+
+        return newPassword;
     }
 
     private static bool AskDeleteAccount()
