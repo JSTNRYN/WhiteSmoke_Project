@@ -158,13 +158,7 @@ public static class MakeReservation
 
             if (input == "yes" || input == "y")
             {
-                long reservationId = ReservationLogic.Write(reservation);
-                reservation.Id = reservationId;
-
-                if (orderLines.Count > 0)
-                {
-                    OrderLogic.Save(reservationId, orderLines);
-                }
+                PayReservation(reservation, orderLines);
 
                 Console.WriteLine($"\nReservation successfully made for {reservation.PartySize} guests on {reservation.Date} at {reservation.TimeSlot}.");
                 Console.WriteLine("Press any key to return to the menu...");
@@ -184,5 +178,60 @@ public static class MakeReservation
     private static void PrintCancelled()
     {
         Console.WriteLine("Process canceled, you can try again.");
+    }
+
+    private static void PayReservation(ReservationModel reservation, List<OrderLineModel> orderLines)
+    {
+        bool loop = true;
+        do
+        {
+            Console.Clear();
+            Console.WriteLine("Please input your dutch IBAN account number");
+            string IBANInput = Console.ReadLine() ?? string.Empty;
+
+            if (!ReservationLogic.IBANLandCodeCheck(IBANInput))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Please enter a Dutch IBAN account number.");
+                Console.ResetColor();
+            }
+
+            if (!ReservationLogic.IBANLength(IBANInput))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Please enter a IBAN account number of exactly 18 characters");
+                Console.ResetColor();
+            }
+
+            if (!ReservationLogic.IBANBankCode(IBANInput))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Only ING, ABN AMBRO & Rabobank are accepted currently");
+                Console.ResetColor();
+            }
+
+            if (!ReservationLogic.IBANValidate(IBANInput))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Invalid IBAN account number");
+                Console.ResetColor();
+            }
+            else
+            {
+                long reservationId = ReservationLogic.Write(reservation);
+                reservation.Id = reservationId;
+
+                if (orderLines.Count > 0)
+                {
+                    OrderLogic.Save(reservationId, orderLines);
+                }
+
+                loop = false;
+            }
+
+            Thread.Sleep(2000);
+        } while (loop);
+
+        return;
     }
 }
