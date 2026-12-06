@@ -315,7 +315,7 @@ public static class AdminFunctions
                     }
 
                     List<TableModel> availableTables = ReservationLogic.GetAvailableTables(reservation.Date, (int)reservation.PartySize, reservation.TimeSlot);
-                    TableModel? currentTable = TableAccess.GetById((int)reservation.TableId.Value);
+                    TableModel? currentTable = TableLogic.GetTableById((int)reservation.TableId.Value);
                     if (currentTable != null && !availableTables.Any(t => t.Id == currentTable.Id))
                     {
                         availableTables.Add(currentTable);
@@ -384,7 +384,7 @@ public static class AdminFunctions
 
         if (date == reservation.Date && time == reservation.TimeSlot)
         {
-            TableModel? currentTable = TableAccess.GetById((int)reservation.TableId.Value);
+            TableModel? currentTable = TableLogic.GetTableById((int)reservation.TableId.Value);
             return currentTable != null && currentTable.Capacity >= partySize;
         }
         return ReservationLogic.GetAvailableTables(date, partySize, time).Any(t => t.Id == reservation.TableId.Value);
