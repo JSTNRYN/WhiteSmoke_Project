@@ -3,6 +3,7 @@ using Project.Presentation;
 
 public class UserLogic
 {
+    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy" };
     public static UserModel? CurrentAccount { get; private set; }
     private UserAccess _access = new();
 
@@ -74,8 +75,8 @@ public class UserLogic
     {
         try
         {
-            DateTime dob = DateTime.ParseExact(dateOfBirth, "dd-MM-yyyy", CultureInfo.InvariantCulture);
-
+            
+            DateTime dob = DateTime.ParseExact(dateOfBirth, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
             if (dob > DateTime.Today)
             {
                 return false;
@@ -291,7 +292,7 @@ public class UserLogic
     public static void UpdateDob(UserModel customer, string newDob)
     {
         UserAccess.UpdateDob(customer, newDob);
-        customer.DateOfBirth = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+        customer.DateOfBirth = DateTime.ParseExact(newDob, formats, CultureInfo.InvariantCulture);
     }
 
     private static bool HasAdultItemInReservations(UserModel customer)
@@ -308,7 +309,7 @@ public class UserLogic
 
     public static bool CanChangeDob(UserModel customer, string newDob)
     {
-        DateTime dob = DateTime.ParseExact(newDob, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+        DateTime dob = DateTime.ParseExact(newDob, formats, CultureInfo.InvariantCulture);
         if (IsAdult(dob)) return true;
         return !HasAdultItemInReservations(customer);
     }

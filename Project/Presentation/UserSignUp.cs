@@ -2,6 +2,7 @@ namespace Project.Presentation;
 public class UserSignUp
 {
     private static UserLogic _userLogic = new UserLogic();
+    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy" };
 
     public static void Start()
     {
@@ -87,7 +88,7 @@ public class UserSignUp
 
     public static DateTime? AskDateOfBirth()
     {
-        const string format = "dd-MM-yyyy";
+        const string format = "d-MM-yyyy";
 
         while (true)
         {

@@ -239,7 +239,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
         }
 
         return newPassword;
-    }
+    } 
 
     private static bool AskDeleteAccount()
     {
