@@ -3,7 +3,7 @@ using Project.Presentation;
 
 public class UserLogic
 {
-    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy", "d-M-yyyy", "dd-m-yyyy" };
+    public static string[] formats = { "d-M-yyyy" };
     public static UserModel? CurrentAccount { get; private set; }
     private UserAccess _access = new();
 
@@ -104,7 +104,7 @@ public class UserLogic
     public static bool IsValidEmailFormat(string email)
     {
         email ??= string.Empty;
-
+        bool doesNotStartsWithDot = email[0] != '.';
         // onderdelen van het e-mailadres
         string[] parts = email.Split('@');
         // tekst voor de @
@@ -134,6 +134,7 @@ public class UserLogic
         bool noDoubleDots = !email.Contains("..");
 
         return notEmpty
+               && doesNotStartsWithDot
                && noInvalidChars
                && hasOneAt
                && nameLongEnough
@@ -216,7 +217,6 @@ public class UserLogic
 
         // losse woorden van de naam
         string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
         // geen cijfers of speciale tekens
         bool noInvalidChars = !name.Any(c => list.Contains(c) || list2.Contains(c));
         // minimaal 2 tekens
@@ -226,7 +226,7 @@ public class UserLogic
         // maximaal 3 woorden (bijv. "van der Berg")
         bool notTooManyWords = words.Length <= 3;
         // geen dubbele spaties
-        bool noDoubleSpaces = !name.Contains("  ");
+        bool noDoubleSpaces = !name.Contains(" ");
 
         return noInvalidChars
                && longEnough
@@ -290,8 +290,11 @@ public class UserLogic
 
     public static void UpdateDob(UserModel customer, string newDob)
     {
-        UserAccess.UpdateDob(customer, newDob);
-        customer.DateOfBirth = DateTime.ParseExact(newDob, formats, CultureInfo.InvariantCulture);
+        DateTime dob = DateTime.ParseExact(newDob, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
+        string formattedDob = dob.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+
+        UserAccess.UpdateDob(customer, formattedDob);
+        customer.DateOfBirth = dob;
     }
 
     private static bool HasAdultItemInReservations(UserModel customer)

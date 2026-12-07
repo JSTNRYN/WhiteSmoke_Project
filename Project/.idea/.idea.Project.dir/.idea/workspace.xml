@@ -6,6 +6,9 @@
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
+  <component name="CMakeProjectFlavorService">
+    <option name="flavorId" value="CMakePlainProjectFlavor" />
+  </component>
   <component name="CMakeSettings">
     <configurations />
   </component>
@@ -13,6 +16,7 @@
     <list default="true" id="1a6dc7a2-4ae2-4002-941d-ff1426671c1f" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Project.dir/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Project.dir/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Logic/UserLogic.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Logic/UserLogic.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Presentation/UserSignUp.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Presentation/UserSignUp.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,7 +65,7 @@
       <updated>1796379207219</updated>
       <workItem from="1796379209704" duration="373000" />
       <workItem from="1796552807654" duration="369000" />
-      <workItem from="1796646462661" duration="1517000" />
+      <workItem from="1796646462661" duration="3600000" />
     </task>
     <servers />
   </component>

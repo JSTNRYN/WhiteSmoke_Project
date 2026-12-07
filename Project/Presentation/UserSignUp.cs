@@ -2,8 +2,7 @@ namespace Project.Presentation;
 public class UserSignUp
 {
     private static UserLogic _userLogic = new UserLogic();
-    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy", "d-M-yyyy", "dd-m-yyyy" };
-
+    public static string[] formats = { "d-M-yyyy" };
     public static void Start()
     {
         Console.Clear();
@@ -19,6 +18,9 @@ public class UserSignUp
             if (IsQuit(firstName)) return;
         }
 
+        string? prefix = AskPrefix();
+        if (prefix == null) return;
+
         string lastName = AskLastName() ?? string.Empty;
         if (IsQuit(lastName)) return;
         while (!UserLogic.ValidateName(lastName))
@@ -26,6 +28,11 @@ public class UserSignUp
             ShowError("Please enter a name with at least 2 characters.");
             lastName = AskLastName() ?? string.Empty;
             if (IsQuit(lastName)) return;
+        }
+
+        if (prefix != "")
+        {
+            lastName = prefix + " " + lastName;
         }
 
         DateTime? dateOfBirth = AskDateOfBirth();
@@ -77,61 +84,91 @@ public class UserSignUp
     public static string? AskFirstName()
     {
         Console.Write("Please enter your first name (letters and spaces only, at least 2 characters): ");
-        return Console.ReadLine();
+        return Console.ReadLine().Trim();
     }
 
     public static string? AskLastName()
     {
         Console.Write("Please enter your last name (letters and spaces only, at least 2 characters): ");
-        return Console.ReadLine();
+        return Console.ReadLine().Trim();
+    }
+
+    public static string? AskPrefix()
+    {
+        while (true)
+        {
+            Console.Write("Please enter your prefix: (optional, skip to enter): ");
+            string input = (Console.ReadLine() ?? "").Trim();
+
+            if (IsQuit(input)) return null;
+
+            bool valid = true;
+
+            foreach (char c in input)
+            {
+                // IsLetter checkt of de char een letter is, in dit geval check
+                // ik of er geen nummers in zit.
+                if (!(char.IsLetter(c) || c == ' '))
+                {
+                    valid = false;
+                }
+
+                if (valid)
+                {
+                    return input;
+                }
+
+                ShowError("A prefix can only contain letters and spaces.");
+            }
+        }
     }
 
     public static DateTime? AskDateOfBirth()
-    {
-        const string format = "d-MM-yyyy";
-
-        while (true)
         {
-            Console.Write("Date of birth (DD-MM-YYYY): ");
-            string? input = Console.ReadLine();
-            if (IsQuit(input)) return null;
+            const string format = "d-M-yyyy";
 
-            if (DateTime.TryParseExact(input, format, null, System.Globalization.DateTimeStyles.None, out DateTime date)
-                && date.Date <= DateTime.Today
-                && date.Date >= DateTime.Today.AddYears(-120))
+            while (true)
             {
-                return date.Date;
-            }
+                Console.Write("Date of birth (DD-MM-YYYY): ");
+                string? input = Console.ReadLine();
+                if (IsQuit(input)) return null;
 
-            ShowError("Invalid date. Use DD-MM-YYYY, and the date can't be in the future.");
+                if (DateTime.TryParseExact(input, format, null, System.Globalization.DateTimeStyles.None, out DateTime date)
+                    && date.Date <= DateTime.Today
+                    && date.Date >= DateTime.Today.AddYears(-120))
+                {
+                    return date.Date;
+                }
+
+                ShowError("Invalid date. Use DD-MM-YYYY, and the date can't be in the future.");
+            }
         }
-    }
 
    
 
-    public static string? AskPhoneNumber()
-    {
-        while (true)
+        public static string? AskPhoneNumber()
         {
-            Console.Write("Please enter your phone number (+31612345678 or 0612345678): ");
-            string? input = Console.ReadLine().Trim();
-            if (IsQuit(input)) return null;
-            // Alle spaties weghalen
-            string phoneNumber = input.Replace(" ", "");
-            if (!UserLogic.ValidatePhoneNumber(phoneNumber))
+            while (true)
             {
-                ShowError("Invalid phone number. Use a format like +31612345678, or 0612345678");
-                continue;
+                Console.Write("Please enter your phone number (+31612345678 or 0612345678): ");
+                string? input = Console.ReadLine().Trim();
+                if (IsQuit(input)) return null;
+                // Alle spaties weghalen
+                string phoneNumber = input.Replace(" ", "");
+                if (!UserLogic.ValidatePhoneNumber(phoneNumber))
+                {
+                    ShowError("Invalid phone number. Use a format like +31612345678, or 0612345678");
+                    continue;
+                }
+
+                return phoneNumber;
             }
-
-            return phoneNumber;
         }
-    }
 
-    public static void ShowError(string message)
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"\n{message}");
-        Console.ResetColor();
-    }
+        public static void ShowError(string message)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\n{message}");
+            Console.ResetColor();
+        }
 }
