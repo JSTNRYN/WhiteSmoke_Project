@@ -1,89 +1,107 @@
 public static class AdminFunctions
 {
-    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and edit the floor plan", "View and manage customers", "View and edit reservations", "Delete Customer", "Back to main menu"];
+    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and edit the floor plan", "View and manage customers", "View and edit reservations", "Back to main menu"];
     
-    public static bool ShowCustomers()
+    public static UserModel SelectCustomer()
     {
-        List<UserModel> customers = new List<UserModel>();
-        foreach (UserModel user in UserLogic.GetAllCustomers_ExceptPassword())
-        {
-            if (user != null && user.Id != UserLogic.CurrentAccount.Id)
-            {
-                customers.Add(user);
-            }
-        }
+        List<UserModel> customers = UserLogic.GetCustomers();
 
-        Console.Clear();
         if (customers.Count == 0)
         {
             Console.WriteLine("No customers found.");
-            Console.WriteLine("Press any key to return to the admin menu...");
+            Console.WriteLine("Press any key to return...");
             Console.ReadKey();
-            return false;
+            return null;
         }
-
-        Console.WriteLine($"List of Customers (Amount: {customers.Count}):");
-        foreach (UserModel customer in customers)
+        int index = 0;
+        while (true)
         {
+            Console.Clear();
+            UserModel customer = customers[index];
+            Console.WriteLine($"Customer {index + 1} of {customers.Count}\n");
             Console.WriteLine($"ID: {customer.Id}");
             Console.WriteLine($"Name: {customer.FirstName} {customer.LastName}");
             Console.WriteLine($"Email: {customer.EmailAddress}");
             Console.WriteLine($"Phone Number: {customer.PhoneNumber}");
-            Console.WriteLine("-----------------------------");
-        }
-        return true;
-    }
+            Console.WriteLine();
 
-    public static UserModel SelectCustomer()
-    {
-        if (!ShowCustomers())
-        {
-            return null;
-        }
+            string[] options = [
+                "Search customer",
+                $"Edit this customer",
+                $"Delete this customer",
+                "Next customer",
+                "Previous customer",
+                "Back to admin menu"
+            ];
 
-        Console.WriteLine("Enter the ID of the customer you want to choose, or type 'q' to return to the main menu:");
-        string input = Console.ReadLine();
-        if (input.ToLower() == "q")
-        {
-            return null;
-        }
-        if (input.ToLower() == "s")
-        {
-            SearchCustomers();
-            return SelectCustomer();
-        }
-
-        if (int.TryParse(input, out int customerId))
-        {
-            UserModel customer = UserLogic.GetCustomerById(customerId);
-
-            if (customer == null || customerId == UserLogic.CurrentAccount.Id)
+            int choice = Menu.InteractiveMenu(options);
+            switch (choice)
             {
-               Console.Clear();
-                Console.WriteLine("No customer found with the provided ID.");
-                Console.WriteLine("Press any key to return...");
-                Console.ReadKey();
-                return null;
+                case 0:
+                    List<UserModel>? found = SearchCustomers();
+                    if (found != null)
+                    {
+
+                        customers = found;
+                        index = 0;
+                    }
+                    break;
+                case 1:
+                    Console.Clear();
+                    EditCustomer(customer);
+                    break;
+                case 2:
+                    Console.Clear();
+                    DeleteCustomer(customer);
+                    break;
+                case 3:
+                    index = (index + 1) % customers.Count;
+                    break;
+                case 4:
+                    index = (index - 1 + customers.Count) % customers.Count;
+                    break;
+                case 5:
+                    return null;
             }
-
-            Console.Clear();
-            return customer;
         }
-
-        Console.WriteLine("Invalid input.");
-        Console.WriteLine("Press any key to return...");
-        Console.ReadKey();
-        return null;
+    
     }
 
-    public static void EditCustomers()
+    private static List<UserModel>? SearchCustomers()
     {
-        UserModel customer = SelectCustomer();
-        if (customer != null)
+        Console.Clear();
+        Console.Write("Enter a first name to search for (leave empty to show all customers): ");
+        string searchTerm = Console.ReadLine()?.Trim();
+
+        if (searchTerm == string.Empty)
         {
-            EditCustomer(customer);
+            return UserLogic.GetCustomers();
         }
+
+        List<UserModel> matches = new List<UserModel>();
+        foreach (UserModel user in UserLogic.SearchCustomers(searchTerm))
+        {
+            if (user != null && user.Id != UserLogic.CurrentAccount.Id)
+            {
+                matches.Add(user);
+    
+            }
+        }
+
+        if (matches.Count == 0)
+        {
+            Console.WriteLine("No customers found matching the search term.");
+            Console.WriteLine("Press any key to return...");
+            Console.ReadKey();
+            return null;
+        }
+
+        return matches;
     }
+
+
+
+
 
     private static void EditCustomer(UserModel customer)
     {
@@ -179,9 +197,8 @@ public static class AdminFunctions
         }
     }
 
-    public static void DeleteCustomer()
+    public static void DeleteCustomer(UserModel customer)
     {
-        UserModel customer = SelectCustomer();
         if (customer != null)
         {
             if (UserLogic.HasReservations(customer))
@@ -259,40 +276,6 @@ public static class AdminFunctions
             ReservationModel selectedReservation = reservations[selectedIndex];
             EditReservation(selectedReservation);
         }
-    }
-
-    public static void SearchCustomers()
-    {
-        Console.Write("Enter a search term for the customer's first name: ");
-        string searchTerm = Console.ReadLine()?.Trim();
-        if (string.IsNullOrWhiteSpace(searchTerm))
-        {
-            Console.WriteLine("Search term cannot be empty.");
-            Console.WriteLine("Press any key to return...");
-            Console.ReadKey();
-            return;
-        }
-        List<UserModel> matchingCustomers = UserLogic.SearchCustomers(searchTerm);
-
-        if (matchingCustomers.Count == 0)
-        {
-            Console.WriteLine("No customers found matching the search term.");
-            Console.WriteLine("Press any key to return...");
-            Console.ReadKey();
-            return;
-        }
-
-        Console.WriteLine($"\nFound {matchingCustomers.Count} customer(s):");
-        foreach (UserModel customer in matchingCustomers)
-        {
-            Console.WriteLine($"ID: {customer.Id}");
-            Console.WriteLine($"Name: {customer.FirstName} {customer.LastName}");
-            Console.WriteLine($"Email: {customer.EmailAddress}");
-            Console.WriteLine($"Phone Number: {customer.PhoneNumber}");
-            Console.WriteLine("-----------------------------");
-        }
-        Console.WriteLine("Press any key to return...");
-        Console.ReadKey();
     }
 
     public static void EditReservation(ReservationModel reservation)
@@ -472,15 +455,13 @@ public static class AdminFunctions
                     FloorPlanUI.Show();
                     break;
                 case 2:
-                    EditCustomers();
+                    SelectCustomer();
                     break;
                 case 3:
                     ShowReservations();
                     break;
-                case 4:
-                    DeleteCustomer();
                     return;
-                case 5:
+                case 4:
                     return;
             }
         }
