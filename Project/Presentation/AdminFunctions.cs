@@ -47,6 +47,11 @@ public static class AdminFunctions
         {
             return null;
         }
+        if (input.ToLower() == "s")
+        {
+            SearchCustomers();
+            return SelectCustomer();
+        }
 
         if (int.TryParse(input, out int customerId))
         {
