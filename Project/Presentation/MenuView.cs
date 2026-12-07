@@ -2,24 +2,28 @@ public static class MenuView
 {
     public static void ShowMenu()
     {
-
-        List<MenuItemModel> menuItems = MenuLogic.GetMenuItemsForDisplay();
-        if (menuItems.Count == 0)
+        while (true)
         {
-            Console.WriteLine("There are currently no dishes available.");
-            return;
+            List<MenuItemModel> menuItems = MenuLogic.GetMenuItemsForDisplay();
+            if (!Console.IsOutputRedirected) Console.Clear();
+            PrintItems(menuItems, isAdmin: true);
+            Console.WriteLine("Enter a menu item ID to show/hide it, or type 'back'.");
+            string input = Console.ReadLine() ?? string.Empty;
+            if (input.Equals("back", StringComparison.OrdinalIgnoreCase)) return;
+
+            if (!int.TryParse(input, out int id) || menuItems.FirstOrDefault(item => item.Id == id) is not { } item)
+            {
+                Console.WriteLine("Menu item not found. Press Enter to continue...");
+                Console.ReadLine();
+                continue;
+            }
+
+            item.IsViewable = !item.IsViewable;
+            MenuLogic.Update(item);
         }
-
-        if (!Console.IsOutputRedirected) Console.Clear();
-        PrintItems(menuItems);
-
-        Console.ForegroundColor = ConsoleColor.DarkYellow;
-        Console.WriteLine("Press Enter to return...");
-        Console.ResetColor();
-        Console.ReadLine();
     }
 
-    public static void PrintItems(IReadOnlyList<MenuItemModel> menuItems)
+    public static void PrintItems(IReadOnlyList<MenuItemModel> menuItems, bool isAdmin = false)
     {
         Console.ForegroundColor = ConsoleColor.DarkYellow;
         Console.WriteLine("==========================================================================");
@@ -50,6 +54,7 @@ public static class MenuView
             }
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.WriteLine($"  {item.Description}");
+            if (isAdmin) Console.WriteLine($"  {(item.IsViewable ? "Visible" : "Hidden")}");
             Console.WriteLine();
             Console.ResetColor();
         }

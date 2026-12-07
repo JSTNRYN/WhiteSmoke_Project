@@ -105,6 +105,13 @@ public class ReservationLogic
         return ids;
     }
 
+    public static double GetDeposit(ReservationModel reservation)
+    {
+        return reservation.TableId.HasValue
+            ? 30
+            : ParseHotSeatIds(reservation.HotSeatIDs).Count * 50;
+    }
+
     public static bool IsValidateDate(string date)
     {
         if (date == null || date == "")

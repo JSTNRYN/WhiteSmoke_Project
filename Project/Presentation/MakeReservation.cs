@@ -161,7 +161,19 @@ public static class MakeReservation
                 Console.WriteLine($"  {line.Quantity}x {line.MenuItem.Name,-30} EUR {lineTotal,6:F2}");
             }
         }
-        Console.WriteLine($"Order total: EUR {OrderLogic.GetTotal(orderLines):F2}");
+        double deposit = ReservationLogic.GetDeposit(reservation);
+        double orderTotal = OrderLogic.GetTotal(orderLines);
+        if (orderTotal > deposit)
+        {
+            deposit = 0;
+            Console.WriteLine("Deposit waived because the order exceeds it.");
+        }
+        else
+        {
+            Console.WriteLine($"Deposit: EUR {deposit:F2}");
+        }
+        Console.WriteLine($"Order total: EUR {orderTotal:F2}");
+        Console.WriteLine($"Total including deposit: EUR {deposit + orderTotal:F2}");
         Console.WriteLine("---------------------------");
 
         while (true)
