@@ -332,6 +332,8 @@ public static class AdminFunctions
                         Console.ReadKey(true);
                         continue;
                     }
+                    long previousPartySize = reservation.PartySize;
+                    string? previousHotSeatIds = reservation.HotSeatIDs;
                     if (reservation.TableId.HasValue && !IsCurrentTableValid(reservation, reservation.Date, guests, reservation.TimeSlot))
                     {
                         Console.WriteLine("\nYour current table is unavailable or too small for this group. Changes not saved.");
@@ -344,9 +346,10 @@ public static class AdminFunctions
                         List<int> currentSeats = ReservationLogic.ParseHotSeatIds(reservation.HotSeatIDs);
                         if (guests > currentSeats.Count)
                         {
-                            List<int>? newSeats = ChooseHotSeats(reservation, guests);
+                            int extraCount = guests - currentSeats.Count;
+                            List<int>? newSeats = ChooseHotSeats(reservation, extraCount, currentSeats);
                             if (newSeats == null) continue;
-                            reservation.HotSeatIDs = string.Join(",", newSeats);
+                            reservation.HotSeatIDs = string.Join(",", currentSeats.Concat(newSeats).OrderBy(seat => seat));
                         }
                         else if (guests < currentSeats.Count)
                         {
@@ -354,60 +357,32 @@ public static class AdminFunctions
                         }
                     }
                     reservation.PartySize = guests;
-                    ReservationLogic.Update(reservation);
-                    Console.WriteLine("\nGuests updated successfully! Press any key...");
+                    if (!ReservationLogic.Update(reservation))
+                    {
+                        reservation.PartySize = previousPartySize;
+                        reservation.HotSeatIDs = previousHotSeatIds;
+                        Console.WriteLine("\nCould not save the reservation changes.");
+                        Console.WriteLine("Press any key to continue...");
+                        Console.ReadKey(true);
+                        continue;
+                    }
+                    Console.WriteLine($"\nReservation updated: {reservation.PartySize} guests, {GetSeatingDescription(reservation)}. Press any key...");
                     Console.ReadKey(true);
                     break;
 
                 case 3: 
                     Console.Clear();
                     Console.WriteLine($"Current seating: {GetSeatingDescription(reservation)}");
-
-                    if (!reservation.TableId.HasValue)
+                    if (!ChooseSeating(reservation))
                     {
-                        List<int>? chosenSeats = ChooseHotSeats(reservation, (int)reservation.PartySize);
-                        if (chosenSeats == null) continue;
-                        reservation.HotSeatIDs = string.Join(",", chosenSeats);
-                        ReservationLogic.Update(reservation);
-                        Console.WriteLine("Hot seats updated successfully! Press any key...");
-                        Console.ReadKey(true);
-                        break;
-                    }
-
-                    List<TableModel> availableTables = ReservationLogic.GetAvailableTables(reservation.Date, (int)reservation.PartySize, reservation.TimeSlot);
-                    TableModel? currentTable = TableLogic.GetTableById((int)reservation.TableId.Value);
-                    if (currentTable != null && !availableTables.Any(t => t.Id == currentTable.Id))
-                    {
-                        availableTables.Add(currentTable);
-                    }
-
-                    if (availableTables.Count == 0)
-                    {
-                        Console.WriteLine("\nNo tables available for this date, time and party size.");
+                        Console.WriteLine("\nInvalid or unavailable seating. No changes saved.");
                         Console.WriteLine("Press any key to continue...");
                         Console.ReadKey(true);
                         continue;
                     }
 
-                    Console.WriteLine("\nAvailable tables:");
-                    foreach (TableModel table in availableTables.OrderBy(t => t.Id))
-                    {
-                        Console.WriteLine($"Table #{table.Id} (Seats: {table.Capacity})");
-                    }
-
-                    Console.Write("\nEnter new table number: ");
-                    if (!long.TryParse(Console.ReadLine(), out long tableId) || !availableTables.Any(t => t.Id == tableId))
-                    {
-                        Console.WriteLine("\nInvalid table selection! Table must exist, have enough seats and be free.");
-                        Console.WriteLine("Press any key to continue...");
-                        Console.ReadKey(true);
-                        continue;
-                    }
-
-                    reservation.TableId = tableId;
-                    reservation.HotSeatIDs = null;
                     ReservationLogic.Update(reservation);
-                    Console.WriteLine("\nTable updated successfully! Press any key...");
+                    Console.WriteLine($"\nSeating updated: {GetSeatingDescription(reservation)}. Press any key...");
                     Console.ReadKey(true);
                     break;
 
@@ -450,10 +425,11 @@ public static class AdminFunctions
         return ReservationLogic.GetAvailableTables(date, partySize, time).Any(t => t.Id == reservation.TableId.Value);
     }
 
-    private static List<int>? ChooseHotSeats(ReservationModel reservation, int count)
+    private static List<int>? ChooseHotSeats(ReservationModel reservation, int count, IEnumerable<int>? seatsToKeep = null)
     {
         List<int> reserved = ReservationLogic.GetReservedHotSeatIds(reservation.Date, reservation.TimeSlot, reservation.Id);
-        List<int> available = Enumerable.Range(1, FloorPlanUI.HotSeatCount).Except(reserved).ToList();
+        List<int> keptSeats = seatsToKeep?.ToList() ?? new List<int>();
+        List<int> available = Enumerable.Range(1, FloorPlanUI.HotSeatCount).Except(reserved).Except(keptSeats).ToList();
         if (available.Count < count)
         {
             Console.WriteLine("Not enough hot seats are available for this group.");
@@ -462,10 +438,22 @@ public static class AdminFunctions
             return null;
         }
 
+        List<TableModel> tables = TableLogic.GetAllTables();
+        List<long> reservedTables = ReservationLogic.GetReservedTableIds(reservation, reservation.Id);
+        List<long> unavailableTables = tables
+            .Where(table => table.Capacity < count || reservedTables.Contains(table.Id))
+            .Select(table => (long)table.Id)
+            .ToList();
+        Console.Clear();
+        Console.WriteLine($"Choose {count} {(keptSeats.Count > 0 ? "additional " : "")}hot seats for {reservation.Date} at {reservation.TimeSlot}:");
+        FloorPlanUI.DrawReservationFloorPlan(tables, unavailableTables, reserved.Concat(keptSeats).ToList());
+        Console.WriteLine("Green = available; red = unavailable.");
+        if (keptSeats.Count > 0)
+            Console.WriteLine("Keeping: " + string.Join(", ", keptSeats.Select(id => $"H{id}")));
         Console.WriteLine("Available hot seats: " + string.Join(", ", available.Select(id => $"H{id}")));
-        Console.WriteLine($"Enter {count} seat numbers, separated by commas:");
+        Console.WriteLine($"Enter {count} hot seats, for example H5,H6:");
         string[] input = (Console.ReadLine() ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (input.Length != count || input.Any(value => !int.TryParse(value, out _)))
+        if (input.Length != count || input.Any(value => !int.TryParse(value.Trim().TrimStart('H', 'h'), out _)))
         {
             Console.WriteLine("Enter exactly the required number of available hot seats.");
             Console.WriteLine("Press any key to continue...");
@@ -473,7 +461,7 @@ public static class AdminFunctions
             return null;
         }
 
-        List<int> seats = input.Select(int.Parse).ToList();
+        List<int> seats = input.Select(value => int.Parse(value.Trim().TrimStart('H', 'h'))).ToList();
         if (seats.Distinct().Count() != count || seats.Any(seat => !available.Contains(seat)))
         {
             Console.WriteLine("Those hot seats are not available. No changes saved.");
@@ -483,6 +471,47 @@ public static class AdminFunctions
         }
 
         return seats.OrderBy(seat => seat).ToList();
+    }
+
+    private static bool ChooseSeating(ReservationModel reservation)
+    {
+        List<TableModel> tables = TableLogic.GetAllTables();
+        List<long> reservedTables = ReservationLogic.GetReservedTableIds(reservation, reservation.Id);
+        List<long> unavailableTables = tables
+            .Where(table => table.Capacity < reservation.PartySize || reservedTables.Contains(table.Id))
+            .Select(table => (long)table.Id)
+            .ToList();
+        List<int> reservedSeats = ReservationLogic.GetReservedHotSeatIds(reservation.Date, reservation.TimeSlot, reservation.Id);
+
+        FloorPlanUI.DrawReservationFloorPlan(tables, unavailableTables, reservedSeats);
+        Console.WriteLine("Green = available; red = unavailable.");
+        Console.WriteLine("Enter T2 for table 2, or H1,H2 to choose one hot seat per guest.");
+        Console.Write("Seating: ");
+        string choice = (Console.ReadLine() ?? string.Empty).Trim();
+
+        if (choice.StartsWith("T", StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(choice[1..], out int tableId)
+            && tables.Any(table => table.Id == tableId && table.Capacity >= reservation.PartySize && !reservedTables.Contains(table.Id)))
+        {
+            reservation.TableId = tableId;
+            reservation.HotSeatIDs = null;
+            return true;
+        }
+
+        string[] seatValues = choice.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (seatValues.Length == reservation.PartySize
+            && seatValues.All(value => value.StartsWith("H", StringComparison.OrdinalIgnoreCase) && int.TryParse(value[1..], out _)))
+        {
+            List<int> seats = seatValues.Select(value => int.Parse(value[1..])).ToList();
+            if (seats.Distinct().Count() == seats.Count && seats.All(seat => seat >= 1 && seat <= FloorPlanUI.HotSeatCount && !reservedSeats.Contains(seat)))
+            {
+                reservation.TableId = null;
+                reservation.HotSeatIDs = string.Join(",", seats.OrderBy(seat => seat));
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string GetSeatingDescription(ReservationModel reservation)

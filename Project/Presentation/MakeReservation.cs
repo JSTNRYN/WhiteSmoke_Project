@@ -97,7 +97,7 @@ public static class MakeReservation
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("red = unavailable.");
             Console.ResetColor();
-            Console.WriteLine("Choose a table as T<number> (for example T2), or one hot seat per guest as H<number>s (for example H1,H2).");
+            Console.WriteLine("Enter T2 for table 2, or H1,H2 to choose one hot seat per guest.");
             Console.WriteLine(_toCancel);
             Console.Write("Your choice: ");
             string input = Console.ReadLine() ?? string.Empty;
@@ -163,15 +163,7 @@ public static class MakeReservation
         }
         double deposit = ReservationLogic.GetDeposit(reservation);
         double orderTotal = OrderLogic.GetTotal(orderLines);
-        if (orderTotal > deposit)
-        {
-            deposit = 0;
-            Console.WriteLine("Deposit waived because the order exceeds it.");
-        }
-        else
-        {
-            Console.WriteLine($"Deposit: EUR {deposit:F2}");
-        }
+        Console.WriteLine($"Deposit: EUR {deposit:F2}");
         Console.WriteLine($"Order total: EUR {orderTotal:F2}");
         Console.WriteLine($"Total including deposit: EUR {deposit + orderTotal:F2}");
         Console.WriteLine("---------------------------");

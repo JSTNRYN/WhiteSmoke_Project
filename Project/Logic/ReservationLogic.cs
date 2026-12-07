@@ -60,13 +60,13 @@ public class ReservationLogic
         });
     }
 
-    public static List<long> GetReservedTableIds(ReservationModel reservation)
+    public static List<long> GetReservedTableIds(ReservationModel reservation, long? ignoreReservationId = null)
     {
         List<long> reservedTableIds = new List<long>();
 
         foreach (var existing in ReservationAccess.GetAllByDate(reservation.Date))
         {
-            if (existing.TimeSlot == reservation.TimeSlot)
+            if (existing.TimeSlot == reservation.TimeSlot && existing.Id != ignoreReservationId)
             {
                 if (existing.TableId.HasValue)
                     reservedTableIds.Add(existing.TableId.Value);
@@ -103,7 +103,7 @@ public class ReservationLogic
     public static double GetDeposit(ReservationModel reservation)
     {
         return reservation.TableId.HasValue
-            ? 30
+            ? reservation.PartySize * 30
             : ParseHotSeatIds(reservation.HotSeatIDs).Count * 50;
     }
 
@@ -153,7 +153,8 @@ public class ReservationLogic
             return false;
         }
 
-        if (!IsValidDateFormat(reservation.Date) || !IsValidateDate(reservation.Date))
+        if (reservation.Date != existing.Date
+            && (!IsValidDateFormat(reservation.Date) || !IsValidateDate(reservation.Date)))
         {
             return false;
         }
