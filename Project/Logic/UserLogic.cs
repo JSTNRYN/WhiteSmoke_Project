@@ -73,20 +73,14 @@ public class UserLogic
 
     public static bool ValidateDob(string dateOfBirth)
     {
-        try
+        if (DateTime.TryParseExact(dateOfBirth, "d-M-yyyy", null, DateTimeStyles.None, out DateTime date)
+            && date.Date <= DateTime.Today
+            && date.Date >= DateTime.Today.AddYears(-120))
         {
-            DateTime dob = DateTime.ParseExact(dateOfBirth, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
-            if (dob > DateTime.Today)
-            {
-                return false;
-            }
-
             return true;
         }
-        catch
-        {
-            return false;
-        }
+
+        return false;
     }
 
     public static bool EmailExists(string email)

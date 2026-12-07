@@ -111,15 +111,15 @@ public class UserSignUp
                 if (!(char.IsLetter(c) || c == ' '))
                 {
                     valid = false;
+                    break;
                 }
-
-                if (valid)
-                {
-                    return input;
-                }
-
-                ShowError("A prefix can only contain letters and spaces.");
             }
+            if (valid)
+            {
+                return input;
+            }
+
+            ShowError("A prefix can only contain letters and spaces.");
         }
     }
 
