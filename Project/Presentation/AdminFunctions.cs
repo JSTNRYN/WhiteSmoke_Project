@@ -54,7 +54,7 @@ public static class AdminFunctions
 
             if (customer == null || customerId == UserLogic.CurrentAccount.Id)
             {
-                Console.Clear();
+               Console.Clear();
                 Console.WriteLine("No customer found with the provided ID.");
                 Console.WriteLine("Press any key to return...");
                 Console.ReadKey();
@@ -254,6 +254,40 @@ public static class AdminFunctions
             ReservationModel selectedReservation = reservations[selectedIndex];
             EditReservation(selectedReservation);
         }
+    }
+
+    public static void SearchCustomers()
+    {
+        Console.Write("Enter a search term for the customer's first name: ");
+        string searchTerm = Console.ReadLine()?.Trim();
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            Console.WriteLine("Search term cannot be empty.");
+            Console.WriteLine("Press any key to return...");
+            Console.ReadKey();
+            return;
+        }
+        List<UserModel> matchingCustomers = UserLogic.SearchCustomers(searchTerm);
+
+        if (matchingCustomers.Count == 0)
+        {
+            Console.WriteLine("No customers found matching the search term.");
+            Console.WriteLine("Press any key to return...");
+            Console.ReadKey();
+            return;
+        }
+
+        Console.WriteLine($"\nFound {matchingCustomers.Count} customer(s):");
+        foreach (UserModel customer in matchingCustomers)
+        {
+            Console.WriteLine($"ID: {customer.Id}");
+            Console.WriteLine($"Name: {customer.FirstName} {customer.LastName}");
+            Console.WriteLine($"Email: {customer.EmailAddress}");
+            Console.WriteLine($"Phone Number: {customer.PhoneNumber}");
+            Console.WriteLine("-----------------------------");
+        }
+        Console.WriteLine("Press any key to return...");
+        Console.ReadKey();
     }
 
     public static void EditReservation(ReservationModel reservation)

@@ -303,4 +303,10 @@ public class UserLogic
     {
         return UserAccess.GetById(id);
     }
+
+    public static List<UserModel> SearchCustomers(string searchTerm)
+    {
+        List<UserModel> allCustomers = GetAllCustomers_ExceptPassword();
+        return allCustomers.Where(d => d.FirstName.Contains(searchTerm)).ToList();
+    }
 }
