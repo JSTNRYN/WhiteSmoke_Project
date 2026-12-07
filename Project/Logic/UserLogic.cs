@@ -97,7 +97,10 @@ public class UserLogic
 
     public static bool IsValidEmailFormat(string email)
     {
-        email ??= string.Empty;
+        if (email == null || string.IsNullOrEmpty(email))
+        {
+            return false;
+        }
         bool doesNotStartsWithDot = email[0] != '.';
         // onderdelen van het e-mailadres
         string[] parts = email.Split('@');
