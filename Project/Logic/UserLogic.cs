@@ -311,4 +311,17 @@ public class UserLogic
         || a.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
         a.EmailAddress.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
     }
+
+    public static List<UserModel> GetCustomers()
+    {
+        List<UserModel> customers = new List<UserModel>();
+        foreach (UserModel user in UserLogic.GetAllCustomers_ExceptPassword())
+        {
+            if (user != null && user.Id != UserLogic.CurrentAccount.Id)
+            {
+                customers.Add(user);
+            }
+        }
+        return customers;
+    }
 }
