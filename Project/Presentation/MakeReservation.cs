@@ -158,12 +158,18 @@ public static class MakeReservation
 
             if (input == "yes" || input == "y")
             {
-                PayReservation(reservation, orderLines);
-
-                Console.WriteLine($"\nReservation successfully made for {reservation.PartySize} guests on {reservation.Date} at {reservation.TimeSlot}.");
-                Console.WriteLine("Press any key to return to the menu...");
-                Console.ReadKey(true);
-                return;
+                if (!PayReservation(reservation, orderLines))
+                {
+                    Conformation(reservation, orderLines);
+                    return;
+                }
+                else
+                {
+                    Console.WriteLine($"\nReservation successfully made for {reservation.PartySize} guests on {reservation.Date} at {reservation.TimeSlot}.");
+                    Console.WriteLine("Press any key to return to the menu...");
+                    Console.ReadKey(true);
+                    return;
+                }
             }
 
             Console.WriteLine("Invalid input! Only 'yes' or 'no' are allowed.");
@@ -180,20 +186,28 @@ public static class MakeReservation
         Console.WriteLine("Process canceled, you can try again.");
     }
 
-    private static void PayReservation(ReservationModel reservation, List<OrderLineModel> orderLines)
+    private static bool PayReservation(ReservationModel reservation, List<OrderLineModel> orderLines)
     {
-        bool loop = true;
-        do
+        while (true)
         {
             Console.Clear();
             Console.WriteLine("Please input your dutch IBAN account number");
+            Console.WriteLine(_toCancel);
             string IBANInput = Console.ReadLine() ?? string.Empty;
+
+            if (IBANInput.ToLower().Equals("cancel"))
+            {
+                Console.WriteLine();
+                return false;
+            }
 
             if (!ReservationLogic.IBANLandCodeCheck(IBANInput))
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("Please enter a Dutch IBAN account number.");
                 Console.ResetColor();
+                Thread.Sleep(2000);
+                continue;
             }
 
             if (!ReservationLogic.IBANLength(IBANInput))
@@ -201,6 +215,8 @@ public static class MakeReservation
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("Please enter a IBAN account number of exactly 18 characters");
                 Console.ResetColor();
+                Thread.Sleep(2000);
+                continue;
             }
 
             if (!ReservationLogic.IBANBankCode(IBANInput))
@@ -208,6 +224,8 @@ public static class MakeReservation
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("Only ING, ABN AMBRO & Rabobank are accepted currently");
                 Console.ResetColor();
+                Thread.Sleep(2000);
+                continue;
             }
 
             if (!ReservationLogic.IBANValidate(IBANInput))
@@ -215,6 +233,8 @@ public static class MakeReservation
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("Invalid IBAN account number");
                 Console.ResetColor();
+                Thread.Sleep(2000);
+                continue;
             }
             else
             {
@@ -226,12 +246,8 @@ public static class MakeReservation
                     OrderLogic.Save(reservationId, orderLines);
                 }
 
-                loop = false;
+                return true;
             }
-
-            Thread.Sleep(2000);
-        } while (loop);
-
-        return;
+        }
     }
 }
