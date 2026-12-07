@@ -5,8 +5,8 @@ static class UserLogin
     public static void Start()
     {
         Console.Write("Please enter your e-mail: ");
-        string? email = Console.ReadLine();
-        string? password = InterceptPassword();
+        string? email = Console.ReadLine()?.Trim().ToLower();
+        string? password = UserLogic.InterceptPassword("Please enter your password: ");
 
         UserModel? account = email != null && password != null
             ? UserLogic.CheckLogin(email, password)
@@ -45,5 +45,6 @@ static class UserLogin
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine($"\n{message}");
         Console.ResetColor();
+        Thread.Sleep(2000);
     }
 }

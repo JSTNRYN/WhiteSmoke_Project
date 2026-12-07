@@ -11,13 +11,8 @@ public class ReservationLogic
 
     public static long Write(ReservationModel reservation)
     {
-        if (UserLogic.CurrentAccount is null)
-        {
-            throw new InvalidOperationException("You must be logged in to make a reservation.");
-        }
-
         return ReservationAccess.Write(
-            UserLogic.CurrentAccount,
+            UserLogic.CurrentAccount!,
             reservation.PartySize,
             reservation.Date,
             reservation.TimeSlot,

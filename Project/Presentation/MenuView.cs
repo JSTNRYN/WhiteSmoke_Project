@@ -1,25 +1,44 @@
 public static class MenuView
 {
+    private static readonly string[] _editOptions = ["Hide/Show", "Update", "Go back"];
+
     public static void ShowMenu()
     {
+        List<MenuItemModel> menuItems = MenuLogic.GetMenuItemsForDisplay();
+        if (menuItems.Count == 0)
+        {
+            Console.WriteLine("There are currently no dishes available.");
+            return;
+        }
+
         while (true)
         {
-            List<MenuItemModel> menuItems = MenuLogic.GetMenuItemsForDisplay();
-            if (!Console.IsOutputRedirected) Console.Clear();
-            PrintItems(menuItems, isAdmin: true);
-            Console.WriteLine("Enter a menu item ID to show/hide it, or type 'back'.");
-            string input = Console.ReadLine() ?? string.Empty;
-            if (input.Equals("back", StringComparison.OrdinalIgnoreCase)) return;
+            menuItems = MenuLogic.GetMenuItemsForDisplay();
+            Console.Clear();
 
-            if (!int.TryParse(input, out int id) || menuItems.FirstOrDefault(item => item.Id == id) is not { } item)
+            if (!Console.IsOutputRedirected) Console.Clear();
+            PrintItems(menuItems, true);
+
+            Console.WriteLine("Enter in id to select the item.");
+            Console.WriteLine("Type 'back' to go back to admin panel.");
+
+            string input = Console.ReadLine() ?? string.Empty;
+            if (input.Equals("back", StringComparison.OrdinalIgnoreCase)) { return; }
+
+            if (!int.TryParse(input, out int id))
             {
-                Console.WriteLine("Menu item not found. Press Enter to continue...");
-                Console.ReadLine();
+                Console.WriteLine("Invalid input, Enter a item id.");
                 continue;
             }
 
-            item.IsViewable = !item.IsViewable;
-            MenuLogic.Update(item);
+            MenuItemModel? selectedItem = MenuLogic.FindById(id);
+            if (selectedItem == null)
+            {
+                Console.WriteLine("No menu item was found with that id.");
+                continue;
+            }
+
+            Edit(selectedItem);
         }
     }
 
@@ -54,9 +73,43 @@ public static class MenuView
             }
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.WriteLine($"  {item.Description}");
-            if (isAdmin) Console.WriteLine($"  {(item.IsViewable ? "Visible" : "Hidden")}");
+            if(isAdmin)
+            {
+                Console.WriteLine($"  {(item.IsViewable ? "Visible" : "Hidden")}");
+            }
             Console.WriteLine();
             Console.ResetColor();
+        }
+    }
+
+    public static void Edit(MenuItemModel menu)
+    {
+        while (true)
+        {
+            MenuItemModel? menuCopy = MenuItemAccess.FindById(menu.Id);
+
+            Console.Clear();
+            Console.WriteLine($"ID:          {menu.Id}");
+            Console.WriteLine($"Name:        {menu.Name}");
+            Console.WriteLine($"Description: {menu.Description}");
+            Console.WriteLine($"Menu type:   {menu.Menu}");
+            Console.WriteLine($"Category:    {menu.Category}");
+            Console.WriteLine($"Price:       {menu.UnitPrice}");
+            Console.WriteLine($"For adults:  {(menu.Adult ? "Yes" : "No")}");
+            Console.WriteLine($"Viewable:    {(menu.IsViewable ? "Yes" : "No")} {(menuCopy?.IsViewable == menu.IsViewable ? "" : "(New)")}");
+            Console.WriteLine();
+
+            switch (Menu.InteractiveMenu(_editOptions))
+            {
+                case 0:
+                    menu.IsViewable = menu.IsViewable ? false : true;
+                    break;
+                case 1:
+                    MenuLogic.Update(menu);
+                    break;
+                case 2:
+                    return;
+            }
         }
     }
 }
