@@ -2,7 +2,7 @@ namespace Project.Presentation;
 public class UserSignUp
 {
     private static UserLogic _userLogic = new UserLogic();
-    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy" };
+    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy", "d-M-yyyy", "dd-m-yyyy" };
 
     public static void Start()
     {

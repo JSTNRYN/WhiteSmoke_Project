@@ -3,7 +3,7 @@ using Project.Presentation;
 
 public class UserLogic
 {
-    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy" };
+    public static string[] formats = { "dd-MM-yyyy", "d-MM-yyyy", "d-M-yyyy", "dd-m-yyyy" };
     public static UserModel? CurrentAccount { get; private set; }
     private UserAccess _access = new();
 
@@ -75,7 +75,6 @@ public class UserLogic
     {
         try
         {
-            
             DateTime dob = DateTime.ParseExact(dateOfBirth, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
             if (dob > DateTime.Today)
             {
