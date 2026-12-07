@@ -20,8 +20,6 @@ public class MenuLogic
             || item.Category.Contains("after dinner", StringComparison.OrdinalIgnoreCase);
     }
 
-    public static void Update(MenuItemModel item) => MenuItemAccess.Update(item);
-
     public static bool IsKnownChoice(string? input, bool isLoggedIn, bool isAdmin)
     {
         if (string.IsNullOrWhiteSpace(input)) return false;
