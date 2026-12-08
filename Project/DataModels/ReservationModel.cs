@@ -7,6 +7,7 @@ public class ReservationModel : IComparable<ReservationModel>
     public Int64 UserId { get; set; }
     public Int64? TableId { get; set; }
     public string? HotSeatIDs { get; set; }
+    public string? AdminMessage { get; set; }
 
     public ReservationModel()
     {
