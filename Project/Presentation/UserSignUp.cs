@@ -1,64 +1,174 @@
 namespace Project.Presentation;
 public class UserSignUp
 {
-    private static readonly UserLogic _userLogic = new();
-
+    private static UserLogic _userLogic = new UserLogic();
+    public static string[] formats = { "d-M-yyyy" };
     public static void Start()
     {
+        Console.Clear();
         Console.WriteLine("Account Sign up\n");
+        Console.WriteLine("Press q and enter to go back");
 
-        string firstName = AskValid("Please enter your first name: ", UserLogic.ValidateName, "Please enter a name with at least 2 characters.");
-        string lastName = AskValid("Please enter your last name: ", UserLogic.ValidateName, "Please enter a name with at least 2 characters.");
-        DateTime dateOfBirth = AskDateOfBirth();
-        string email = AskEmail();
-        string phoneNumber = AskValid("Please enter your phone number: ", UserLogic.ValidatePhoneNumber, "Invalid phone number! Please enter 8 to 15 digits.");
-        string password = UserLogin.InterceptPassword();
-
-        _userLogic.CreateAccount(firstName, lastName, email, phoneNumber, password, dateOfBirth);
-    }
-
-    private static string AskValid(string prompt, Func<string, bool> validate, string error)
-    {
-        while (true)
+        string firstName = AskFirstName() ?? string.Empty;
+        if (IsQuit(firstName)) return;
+        while (!UserLogic.ValidateName(firstName))
         {
-            Console.Write(prompt);
-            string input = (Console.ReadLine() ?? string.Empty).Trim();
-            if (validate(input)) return input;
-            ShowError(error);
+            ShowError("Please enter a name with at least 2 characters.");
+            firstName = AskFirstName() ?? string.Empty;
+            if (IsQuit(firstName)) return;
         }
-    }
 
-    private static string AskEmail()
-    {
-        while (true)
+        string? prefix = AskPrefix();
+        if (prefix == null) return;
+
+        string lastName = AskLastName() ?? string.Empty;
+        if (IsQuit(lastName)) return;
+        while (!UserLogic.ValidateName(lastName))
         {
-            Console.Write("Please enter your e-mail: ");
-            string email = (Console.ReadLine() ?? string.Empty).Trim().ToLowerInvariant();
-            if (UserLogic.ValidateEmail(email)) return email;
-            ShowError(UserLogic.EmailExists(email) ? "This email is already registered!" : "Invalid email format!");
+            ShowError("Please enter a name with at least 2 characters.");
+            lastName = AskLastName() ?? string.Empty;
+            if (IsQuit(lastName)) return;
         }
-    }
 
-    private static DateTime AskDateOfBirth()
-    {
-        while (true)
+        if (prefix != "")
         {
-            Console.Write("Date of birth (dd-MM-yyyy): ");
-            string? input = Console.ReadLine()?.Trim();
-            if (DateTime.TryParseExact(input, "dd-MM-yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime date)
-                && date.Date <= DateTime.Today
-                && date.Date >= DateTime.Today.AddYears(-120))
+            lastName = prefix + " " + lastName;
+        }
+
+        DateTime? dateOfBirth = AskDateOfBirth();
+        if (dateOfBirth == null) return;
+
+        string email = (AskEmail() ?? string.Empty).ToLowerInvariant();
+        if (IsQuit(email)) return;
+        while (!UserLogic.ValidateEmail(email))
+        {
+            if (UserLogic.EmailExists(email))
             {
-                return date.Date;
+                ShowError("This email is already registered!");
             }
-            ShowError("Please enter a valid date in dd-MM-yyyy format.");
+            else
+            {
+                ShowError("Invalid email format!");
+            }
+            email = (AskEmail() ?? string.Empty).ToLowerInvariant();
+            if (IsQuit(email)) return;
+        }
+
+        string? phoneNumber = AskPhoneNumber();
+        if (phoneNumber == null) return;
+        while (true)
+        {
+            string password = UserLogic.InterceptPassword("Please enter your password (min. 6 characters, including a special character): ").Trim();
+            if (IsQuit(password)) return;
+            if (!UserLogic.ValidatePassword(password))
+            {
+                UserLogin.ShowError("Your password must be at least 6 characters and contain a special character.");
+                continue;
+            }
+            _userLogic.CreateAccount(firstName, lastName, email, phoneNumber, password, dateOfBirth.Value);
+            break;
         }
     }
 
-    public static void ShowError(string message)
+    private static bool IsQuit(string? input)
     {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"\n{message}");
-        Console.ResetColor();
+        return input.Trim().ToLower() == "q";
     }
+
+    public static string? AskEmail()
+    {
+        Console.Write("Please enter your e-mail (name@domain.com): ");
+        return Console.ReadLine();
+    }
+
+    public static string? AskFirstName()
+    {
+        Console.Write("Please enter your first name (letters and spaces only, at least 2 characters): ");
+        return Console.ReadLine().Trim();
+    }
+
+    public static string? AskLastName()
+    {
+        Console.Write("Please enter your last name (letters and spaces only, at least 2 characters): ");
+        return Console.ReadLine().Trim();
+    }
+
+    public static string? AskPrefix()
+    {
+        while (true)
+        {
+            Console.Write("Please enter your prefix: (optional, skip to enter): ");
+            string input = (Console.ReadLine() ?? "").Trim();
+
+            if (IsQuit(input)) return null;
+
+            bool valid = true;
+
+            foreach (char c in input)
+            {
+                // IsLetter checkt of de char een letter is, in dit geval check
+                // ik of er geen nummers in zit.
+                if (!(char.IsLetter(c) || c == ' '))
+                {
+                    valid = false;
+                    break;
+                }
+            }
+            if (valid)
+            {
+                return input;
+            }
+
+            ShowError("A prefix can only contain letters and spaces.");
+        }
+    }
+
+    public static DateTime? AskDateOfBirth()
+        {
+            const string format = "d-M-yyyy";
+
+            while (true)
+            {
+                Console.Write("Date of birth (DD-MM-YYYY): ");
+                string? input = Console.ReadLine();
+                if (IsQuit(input)) return null;
+
+                if (DateTime.TryParseExact(input, format, null, System.Globalization.DateTimeStyles.None, out DateTime date)
+                    && date.Date <= DateTime.Today
+                    && date.Date >= DateTime.Today.AddYears(-120))
+                {
+                    return date.Date;
+                }
+
+                ShowError("Invalid date. Use DD-MM-YYYY, and the date can't be in the future.");
+            }
+        }
+
+   
+
+        public static string? AskPhoneNumber()
+        {
+            while (true)
+            {
+                Console.Write("Please enter your phone number (+31612345678 or 0612345678): ");
+                string? input = Console.ReadLine().Trim();
+                if (IsQuit(input)) return null;
+                // Alle spaties weghalen
+                string phoneNumber = input.Replace(" ", "");
+                if (!UserLogic.ValidatePhoneNumber(phoneNumber))
+                {
+                    ShowError("Invalid phone number. Use a format like +31612345678, or 0612345678");
+                    continue;
+                }
+
+                return phoneNumber;
+            }
+        }
+
+        public static void ShowError(string message)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\n{message}");
+            Console.ResetColor();
+        }
 }
