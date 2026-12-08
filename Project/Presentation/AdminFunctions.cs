@@ -119,72 +119,61 @@ public static class AdminFunctions
         while (true)
         {
             Console.WriteLine($"Editing Customer: {customer.FirstName} {customer.LastName}");
-            Console.WriteLine("1. Update First Name");
-            Console.WriteLine("2. Update Last Name");
-            Console.WriteLine("3. Update Email");
-            Console.WriteLine("4. Update Phone Number");
-            Console.WriteLine("5. Exit");
-            Console.Write("Choose an option: ");
-            string option = Console.ReadLine();
+            string[] options = [$"Update First Name: {customer.FirstName}"
+            , $"Update Last Name: {customer.LastName}"
+            , $"Update Email: {customer.EmailAddress}"
+            , $"Update Phone Number: {customer.PhoneNumber}", "Exit"];
 
-            if (option == "1")
+            int choice = Menu.InteractiveMenu(options);
+
+            switch (choice)
             {
-                Console.Write("Enter new first name: ");
-                string newFirstName = Console.ReadLine();
-                while (!UserLogic.ValidateName(newFirstName))
-                {
-                    Console.Clear();
-                    Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
+                case 0:
                     Console.Write("Enter new first name: ");
-                    newFirstName = Console.ReadLine();
-                }
-                UserLogic.UpdateFirstName(customer, newFirstName.Trim());
-                Console.WriteLine("First name updated successfully.");
-                Console.ReadKey();
-                Console.Clear();
-                return;
-            }
-            else if (option == "2")
-            {
-                Console.Write("Enter new last name: ");
-                string newLastName = Console.ReadLine();
-                while (!UserLogic.ValidateName(newLastName))
-                {
+                    string newFirstName = Console.ReadLine();
+                    while (!UserLogic.ValidateName(newFirstName))
+                    {
+                        Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
+                        Console.Write("Enter new first name: ");
+                        newFirstName = Console.ReadLine();
+                    }
+                    UserLogic.UpdateFirstName(customer, newFirstName.Trim());
+                    Console.WriteLine("First name updated successfully.");
+                    Console.ReadKey();
                     Console.Clear();
-                    Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
+                    break;
+                case 1:
                     Console.Write("Enter new last name: ");
-                    newLastName = Console.ReadLine();
-                }
-                UserLogic.UpdateLastName(customer, newLastName.Trim());
-                Console.WriteLine("Last name updated successfully.");
-                Console.ReadKey();
-                Console.Clear();
-                return;
-            }
-            else if (option == "3")
-            {
-                Console.Write("Enter new email: ");
-                string newEmail = Console.ReadLine();
-                while (!UserLogic.ValidateEmail(newEmail))
-                {
-                    Console.Clear();
-                    Console.WriteLine("Invalid email format or email already in use. Please try again.");
+                    string newLastName = Console.ReadLine();
+                    while (!UserLogic.ValidateName(newLastName))
+                    {
+                        Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
+                        Console.Write("Enter new last name: ");
+                        newLastName = Console.ReadLine();
+                    }
+                    UserLogic.UpdateLastName(customer, newLastName.Trim());
+                    Console.WriteLine("Last name updated successfully.");
+                    Console.ReadKey();
+                    Console.Clear();     
+                    break;
+                case 2:
                     Console.Write("Enter new email: ");
-                    newEmail = Console.ReadLine();
-                }
-                UserLogic.UpdateEmail(customer, newEmail.Trim());
-                Console.WriteLine("Email successfully updated.");
-                Console.ReadKey();
-                Console.Clear();
-                return;
-            }
-            else if (option == "4")
-            {
+                    string newEmail = Console.ReadLine();
+                    while (!UserLogic.ValidateEmail(newEmail))
+                    {
+                        Console.WriteLine("Invalid email format or email already in use. Please try again.");
+                        Console.Write("Enter new email: ");
+                        newEmail = Console.ReadLine();
+                    }
+                    UserLogic.UpdateEmail(customer, newEmail.Trim());
+                    Console.WriteLine("Email successfully updated.");
+                    Console.ReadKey();
+                    break;
+                case 3:
                 Console.Write("Enter new phone number: ");
                 string newPhoneNumber = Console.ReadLine();
                 while (!UserLogic.ValidatePhoneNumber(newPhoneNumber))
                 {
-                    Console.Clear();
                     Console.WriteLine("Invalid phone number (optional leading +). Please try again.");
                     Console.Write("Enter new phone number: ");
                     newPhoneNumber = Console.ReadLine();
@@ -193,17 +182,9 @@ public static class AdminFunctions
                 Console.WriteLine("Phone number updated successfully.");
                 Console.ReadKey();
                 Console.Clear();
-                return;
-            }
-            else if (option == "5")
-            {
-                return;
-            }
-            else
-            {
-                Console.WriteLine("Invalid option. Please choose 1 to 5.");
-                Console.ReadKey();
-                Console.Clear();
+                    break;
+                case 4:
+                    return;
             }
         }
     }
