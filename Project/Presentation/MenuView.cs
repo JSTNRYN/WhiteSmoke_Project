@@ -152,7 +152,11 @@ public static class MenuView
             if (Menu.InteractiveMenu(["Yes", "No"]) == 0)
             {
                 Console.Write("Enter message for affected customers: ");
-                adminMessage = Console.ReadLine()?.Trim();
+                string? input = Console.ReadLine()?.Trim();
+                if (!string.IsNullOrWhiteSpace(input))
+                {
+                    adminMessage = $"Notice from restaurant about ({menu.Description}): {input}";
+                }
             }
         }
 

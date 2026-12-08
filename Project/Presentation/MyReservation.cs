@@ -41,7 +41,7 @@ public static class MyReservation
             {
                 Console.Clear();
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Notice from restaurant: {selectedReservation.AdminMessage}");
+                Console.WriteLine(selectedReservation.AdminMessage);
                 Console.ResetColor();
                 Console.WriteLine("Press any key to continue...");
                 Console.ReadKey(true);
