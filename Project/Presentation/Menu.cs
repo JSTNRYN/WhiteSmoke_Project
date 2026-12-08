@@ -96,7 +96,7 @@ static class Menu
         Console.Clear();
     }
 
-private static void EditUserDetails(UserModel user)
+public static void EditUserDetails(UserModel user)
 {
     while (true)
     {
@@ -139,7 +139,7 @@ private static void EditUserDetails(UserModel user)
                 if (ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
                 break;
             case 5:
-                if (AskDeleteAccount()) return;
+                CustomerFunctions.DeleteAccount();
                 break;
             case 6:
                 string password = AskNewPassword();
@@ -153,7 +153,7 @@ private static void EditUserDetails(UserModel user)
 
 
 
-private static bool ConfirmChange(string label, string oldValue, string newValue)
+public static bool ConfirmChange(string label, string oldValue, string newValue)
 {
     if (oldValue == newValue) return false;
 
@@ -164,7 +164,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
 
 
 
-    private static string AskNewName(string label, string currentName)
+    public static string AskNewName(string label, string currentName)
     {
         while (true)
         {
@@ -176,7 +176,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
         }
     }
 
-    private static string AskNewEmail(string currentEmail)
+    public static string AskNewEmail(string currentEmail)
     {
         while (true)
         {
@@ -188,7 +188,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
             ShowInvalidChoiceWithMsg("This email is invalid or already in use.", 2000);
         }
     }
-    private static string AskNewDob(UserModel user, string currentDob)
+    public static string AskNewDob(UserModel user, string currentDob)
     {
         while (true)
         {
@@ -210,7 +210,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
             return input;
         }
     }
-    private static string AskNewPhoneNumber(string currentPhone)
+    public static string AskNewPhoneNumber(string currentPhone)
     {
         while (true)
         {
@@ -222,7 +222,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
         }
     }
 
-    private static string AskNewPassword()
+    public static string AskNewPassword()
     {
         string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ").Trim();
         if (!UserLogic.CheckIfPasswordsMatch(oldPassword))
@@ -242,7 +242,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
         return newPassword;
     } 
 
-    private static bool AskDeleteAccount()
+    public static bool AskDeleteAccount()
     {
         Console.WriteLine("Are you sure you want to delete your account?");
         if (InteractiveMenu(["Confirm", "Cancel"]) != 0) return false;
