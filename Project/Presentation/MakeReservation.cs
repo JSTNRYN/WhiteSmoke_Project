@@ -132,7 +132,7 @@ public static class MakeReservation
                 continue;
             }
 
-            Console.WriteLine("Enter a valid table as T2, or one available hot seat per guest as H1,H2.");
+            Console.WriteLine("Choose either one table (e.g. T2) or hot seats for every guest (e.g. H1,H2). Do not combine a table and hot seats.");
             PauseForRetry();
         }
 
