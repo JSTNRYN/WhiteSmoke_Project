@@ -1,3 +1,5 @@
+using System.Globalization;
+
 public static class MakeReservation
 {
     private static readonly string _dateFormat = "dd-MM-yyyy";
@@ -6,42 +8,53 @@ public static class MakeReservation
 
     public static void Start()
     {
-        Console.Clear();
-        Console.WriteLine($"Enter the date for your reservation ({_dateFormat}):");
-        Console.WriteLine(_toCancel);
-        string dateInput = Console.ReadLine() ?? string.Empty;
-        if (dateInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
-        while (!ReservationLogic.IsValidDateFormat(dateInput))
+        string dateInput;
+        TimeSpan chosenSlot;
+        while (true)
         {
             Console.Clear();
-            Console.WriteLine($"Invalid date format. Please enter the date in {_dateFormat} format:");
-            dateInput = Console.ReadLine() ?? string.Empty;
-            if (IsCancel(dateInput)) { Console.WriteLine(_cancelled); return; }
-        }
-
-        while (!ReservationLogic.IsValidateDate(dateInput))
-        {
-            Console.Clear();
-            Console.WriteLine("You cannot make a reservation that is in the past or more than a year!");
             Console.WriteLine($"Enter the date for your reservation ({_dateFormat}):");
+            Console.WriteLine(_toCancel);
             dateInput = Console.ReadLine() ?? string.Empty;
             if (IsCancel(dateInput)) { Console.WriteLine(_cancelled); return; }
+            while (!ReservationLogic.IsValidDateFormat(dateInput) || !ReservationLogic.IsValidateDate(dateInput))
+            {
+                Console.Clear();
+                if (!ReservationLogic.IsValidDateFormat(dateInput))
+                {
+                    Console.WriteLine($"Invalid date format. Please enter the date in {_dateFormat} format:");
+                }
+                else
+                {
+                    Console.WriteLine("You cannot make a reservation that is in the past or more than a year!");
+                    Console.WriteLine($"Enter the date for your reservation ({_dateFormat}):");
+                }
+                dateInput = Console.ReadLine() ?? string.Empty;
+                if (IsCancel(dateInput)) { Console.WriteLine(_cancelled); return; }
+            }
+            DateTime date = DateTime.ParseExact(dateInput, "dd-MM-yyyy", CultureInfo.InvariantCulture);
+            List<TimeSpan> slots = ReservationLogic.GetTimeSlots(date);
+            if (slots.Count == 0)
+            {
+                Console.WriteLine("The restaurant is closed on that day. Please choose another date.");
+                Console.WriteLine("Press any key to continue...");
+                Console.ReadKey(true);
+                continue;
+            }
+
+            Console.Clear();
+            Console.WriteLine($"Time Slots for {dateInput}");
+            Console.WriteLine("Use the up/down arrow keys and press Enter to select.\n");
+
+            string[] options = slots.Select(FormatSlot).Append("Back").ToArray();
+            int choice = Menu.InteractiveMenu(options);
+            if (choice == options.Length - 1) continue;
+
+            chosenSlot = slots[choice];
+            break;
         }
 
-        Console.Clear();
-        Console.WriteLine("Enter the time for your reservation");
-        Console.WriteLine("1) 5:00 PM");
-        Console.WriteLine("2) 9:30 PM");
-        Console.WriteLine(_toCancel);
-        string timeInput = Console.ReadLine() ?? string.Empty;
-        if (timeInput.Equals("cancel", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine(_cancelled); return; }
-        while (timeInput is not ("1" or "2"))
-        {
-            Console.WriteLine("You can only pick the mentioned options!");
-            timeInput = Console.ReadLine() ?? string.Empty;
-            if (IsCancel(timeInput)) { Console.WriteLine(_cancelled); return; }
-        }
-        timeInput = timeInput == "1" ? "5:00 PM" : "9:30 PM";
+        string timeInput = FormatSlot(chosenSlot);
 
         Console.Clear();
         Console.WriteLine("Enter the number of guests (1-6):");
@@ -175,6 +188,8 @@ public static class MakeReservation
             Console.WriteLine("Invalid input! Only 'yes' or 'no' are allowed.");
         }
     }
+    private static string FormatSlot(TimeSpan start) =>
+        $"{start:hh\\:mm} - {start + TimeSpan.FromHours(2):hh\\:mm}";
 
     private static bool IsCancel(string input)
     {
