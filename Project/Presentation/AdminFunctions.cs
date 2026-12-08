@@ -48,7 +48,7 @@ public static class AdminFunctions
                     break;
                 case 1:
                     Console.Clear();
-                    EditCustomer(customer);
+                    EditUserDetails(customer);
                     break;
                 case 2:
                     Console.Clear();
@@ -114,76 +114,47 @@ public static class AdminFunctions
 
 
 
-    private static void EditCustomer(UserModel customer)
+    private static void EditUserDetails(UserModel user)
     {
         while (true)
         {
-            Console.WriteLine($"Editing Customer: {customer.FirstName} {customer.LastName}");
-            string[] options = [$"Update First Name: {customer.FirstName}"
-            , $"Update Last Name: {customer.LastName}"
-            , $"Update Email: {customer.EmailAddress}"
-            , $"Update Phone Number: {customer.PhoneNumber}", "Exit"];
+            Console.Clear();
+            Console.WriteLine("Choose what you want to change. Every change is saved right away.");
 
-            int choice = Menu.InteractiveMenu(options);
+            string currentDob = $"{user.DateOfBirth:dd-MM-yyyy}";
+            string[] options =
+            [
+                $"First name: {user.FirstName}",
+                $"Last name: {user.LastName}",
+                $"Email address: {user.EmailAddress.ToLower()}",
+                $"Date of birth (DD-MM-YYYY): {currentDob}",
+                $"Phone number: {user.PhoneNumber}",
+                "Back"
+            ];
 
-            switch (choice)
+            switch (Menu.InteractiveMenu(options))
             {
                 case 0:
-                    Console.Write("Enter new first name: ");
-                    string newFirstName = Console.ReadLine();
-                    while (!UserLogic.ValidateName(newFirstName))
-                    {
-                        Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
-                        Console.Write("Enter new first name: ");
-                        newFirstName = Console.ReadLine();
-                    }
-                    UserLogic.UpdateFirstName(customer, newFirstName.Trim());
-                    Console.WriteLine("First name updated successfully.");
-                    Console.ReadKey();
-                    Console.Clear();
+                    string firstName = Menu.AskNewName("first name", user.FirstName);
+                    if (Menu.ConfirmChange("first name", user.FirstName, firstName)) UserLogic.UpdateFirstName(user, firstName);
                     break;
                 case 1:
-                    Console.Write("Enter new last name: ");
-                    string newLastName = Console.ReadLine();
-                    while (!UserLogic.ValidateName(newLastName))
-                    {
-                        Console.WriteLine("Invalid name. It must be at least 2 characters. Please try again.");
-                        Console.Write("Enter new last name: ");
-                        newLastName = Console.ReadLine();
-                    }
-                    UserLogic.UpdateLastName(customer, newLastName.Trim());
-                    Console.WriteLine("Last name updated successfully.");
-                    Console.ReadKey();
-                    Console.Clear();     
+                    string lastName = Menu.AskNewName("last name", user.LastName);
+                    if (Menu.ConfirmChange("last name", user.LastName, lastName)) UserLogic.UpdateLastName(user, lastName);
                     break;
                 case 2:
-                    Console.Write("Enter new email: ");
-                    string newEmail = Console.ReadLine();
-                    while (!UserLogic.ValidateEmail(newEmail))
-                    {
-                        Console.WriteLine("Invalid email format or email already in use. Please try again.");
-                        Console.Write("Enter new email: ");
-                        newEmail = Console.ReadLine();
-                    }
-                    UserLogic.UpdateEmail(customer, newEmail.Trim());
-                    Console.WriteLine("Email successfully updated.");
-                    Console.ReadKey();
+                    string email = Menu.AskNewEmail(user.EmailAddress);
+                    if (Menu.ConfirmChange("email", user.EmailAddress, email)) UserLogic.UpdateEmail(user, email);
                     break;
                 case 3:
-                Console.Write("Enter new phone number: ");
-                string newPhoneNumber = Console.ReadLine();
-                while (!UserLogic.ValidatePhoneNumber(newPhoneNumber))
-                {
-                    Console.WriteLine("Invalid phone number (optional leading +). Please try again.");
-                    Console.Write("Enter new phone number: ");
-                    newPhoneNumber = Console.ReadLine();
-                }
-                UserLogic.UpdatePhoneNumber(customer, newPhoneNumber.Trim());
-                Console.WriteLine("Phone number updated successfully.");
-                Console.ReadKey();
-                Console.Clear();
+                    string dob = Menu.AskNewDob(user, currentDob);
+                    if (Menu.ConfirmChange("date of birth", currentDob, dob)) UserLogic.UpdateDob(user, dob);
                     break;
                 case 4:
+                    string phone = Menu.AskNewPhoneNumber(user.PhoneNumber);
+                    if (Menu.ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
+                    break;
+                case 5:
                     return;
             }
         }
