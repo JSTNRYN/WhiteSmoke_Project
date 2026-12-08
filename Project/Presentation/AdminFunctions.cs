@@ -52,7 +52,18 @@ public static class AdminFunctions
                     break;
                 case 2:
                     Console.Clear();
-                    DeleteCustomer(customer);
+                    if (DeleteCustomer(customer))
+                    {
+                        customers.RemoveAt(index);
+                        if (customers.Count == 0)
+                        {
+                            Console.WriteLine("No more customers found.");
+                            Console.WriteLine("Press any key to return...");
+                            Console.ReadKey();
+                            return null;
+                        }
+                        index = index % customers.Count;
+                    }
                     break;
                 case 3:
                     index = (index + 1) % customers.Count;
@@ -197,7 +208,7 @@ public static class AdminFunctions
         }
     }
 
-    public static void DeleteCustomer(UserModel customer)
+    public static bool DeleteCustomer(UserModel customer)
     {
         if (customer != null)
         {
@@ -212,15 +223,17 @@ public static class AdminFunctions
             {
                 Console.WriteLine("Invalid input. Deletion cancelled.");
                 Console.WriteLine("Press any key to continue...");
-                Console.ReadKey();
-                Console.Clear();
-                return;
+
+
             }
             if (confirmation.ToLower() == "y")
             {
                 UserLogic.DeleteCustomer(customer);
                 Console.WriteLine("Customer deleted successfully.");
                 Console.WriteLine("Press any key to continue...");
+                Console.ReadKey();
+                Console.Clear();
+                return true;
             }
             else if (confirmation.ToLower() == "n")
             {
@@ -234,7 +247,9 @@ public static class AdminFunctions
             }
             Console.ReadKey();
             Console.Clear();
+            return false;
         }
+        return false;
     }
     public static void ShowReservations()
     {
