@@ -109,7 +109,10 @@ public static class MakeReservation
             {
                 selectedTable = availableTables.FirstOrDefault(table => table.Id == tableId);
                 if (selectedTable == null)
+                {
                     Console.WriteLine("That table is unavailable, too small, or does not exist.");
+                    PauseForRetry();
+                }
                 continue;
             }
 
@@ -124,9 +127,13 @@ public static class MakeReservation
                     selectedHotSeatIds = string.Join(",", chosenSeats.OrderBy(id => id));
                     continue;
                 }
+                Console.WriteLine("One or more hot seats are unavailable or duplicated.");
+                PauseForRetry();
+                continue;
             }
 
-            Console.WriteLine("Enter one available table or exactly one available hot seat per guest.");
+            Console.WriteLine("Enter a valid table as T2, or one available hot seat per guest as H1,H2.");
+            PauseForRetry();
         }
 
         List<OrderLineModel>? orderLines = OrderView.AskForOrder();
@@ -202,6 +209,12 @@ public static class MakeReservation
     private static bool IsCancel(string input)
     {
         return input.Equals("cancel", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void PauseForRetry()
+    {
+        Console.WriteLine("Press any key to try again...");
+        Console.ReadKey(true);
     }
 
     private static void PrintCancelled()

@@ -103,7 +103,7 @@ public class ReservationLogic
     public static double GetDeposit(ReservationModel reservation)
     {
         return reservation.TableId.HasValue
-            ? reservation.PartySize * 30
+            ? 30
             : ParseHotSeatIds(reservation.HotSeatIDs).Count * 50;
     }
 
