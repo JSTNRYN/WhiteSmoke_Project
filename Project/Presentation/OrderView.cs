@@ -15,8 +15,8 @@ public static class OrderView
         {
             Console.WriteLine();
             Console.WriteLine("=== PRE-ORDER DISHES ===");
-            Console.WriteLine("1) View menu");
-            Console.WriteLine("2) Add dishes to order");
+            Console.WriteLine("1) Browse menu by category");
+            Console.WriteLine("2) Add items by category");
             Console.WriteLine("3) View current order");
             Console.WriteLine("4) Finish order and proceed");
             Console.WriteLine("5) Cancel order");
@@ -27,13 +27,15 @@ public static class OrderView
             {
                 case "1":
                     menuItems = MenuLogic.GetNonAdminMenuItems();
-                    MenuView.PrintItems(menuItems);
+                    List<MenuItemModel> categoryItems = MenuView.ChooseMenu(menuItems);
+                    if (categoryItems.Count > 0) MenuView.PrintItems(categoryItems);
                     Console.WriteLine("Press Enter to return...");
                     Console.ReadLine();
                     break;
                 case "2":
                     menuItems = MenuLogic.GetNonAdminMenuItems();
-                    MakeOrder(menuItems, orderLines);
+                    List<MenuItemModel> itemsToOrder = MenuView.ChooseMenu(menuItems);
+                    if (itemsToOrder.Count > 0) MakeOrder(itemsToOrder, orderLines);
                     break;
                 case "3":
                     ShowOrder(orderLines);
