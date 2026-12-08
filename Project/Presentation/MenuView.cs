@@ -12,9 +12,15 @@ public static class MenuView
             return;
         }
 
+        menuItems = ChooseMenu(menuItems);
+        if (menuItems.Count == 0) return;
+        string selectedMenu = menuItems[0].Menu;
+
         while (true)
         {
-            menuItems = MenuLogic.GetMenuItemsForDisplay();
+            menuItems = MenuLogic.GetMenuItemsForDisplay()
+                .Where(item => string.Equals(item.Menu, selectedMenu, StringComparison.OrdinalIgnoreCase))
+                .ToList();
             Console.Clear();
 
             if (!Console.IsOutputRedirected) Console.Clear();
@@ -42,6 +48,35 @@ public static class MenuView
             Edit(selectedItem);
         }
     }
+
+    public static List<MenuItemModel> ChooseMenu(List<MenuItemModel> menuItems)
+    {
+        var menus = menuItems
+            .GroupBy(item => item.Menu.Trim(), StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => MenuOrder(group.Key))
+            .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (menus.Count == 0) return new List<MenuItemModel>();
+
+        Console.WriteLine("\n=== CHOOSE A MENU ===");
+        string[] options = menus.Select(group => group.Key)
+            .Append("Back")
+            .ToArray();
+        int choice = Menu.InteractiveMenu(options);
+
+        if (choice == menus.Count) return new List<MenuItemModel>();
+        return menus[choice].ToList();
+    }
+
+    private static int MenuOrder(string menu) => menu.Trim().ToLowerInvariant() switch
+    {
+        "lunch" => 0,
+        "diner" or "dinner" => 1,
+        "dessert" or "desserts" or "desert" => 2,
+        "drink" or "drinks" => 3,
+        _ => 4
+    };
 
     public static void PrintItems(IReadOnlyList<MenuItemModel> menuItems, bool isAdmin = false)
     {
