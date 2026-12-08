@@ -26,6 +26,8 @@ public static class Database
         using var connection = CreateConnection();
         connection.Open();
 
+        EnsureReservationSupportsHotSeats(connection);
+
         connection.Execute(@"
             CREATE TABLE IF NOT EXISTS MenuItem (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,6 +51,7 @@ public static class Database
             );");
 
         AddColumnIfMissing(connection, "User", "DATEOFBIRTH", "TEXT");
+        AddColumnIfMissing(connection, "Reservation", "AdminMessage", "TEXT");
         AddColumnIfMissing(connection, "MenuItem", "MENU", "TEXT");
         AddColumnIfMissing(connection, "MenuItem", "NAME", "TEXT NOT NULL DEFAULT ''");
         AddColumnIfMissing(connection, "MenuItem", "CATEGORY", "TEXT");
@@ -80,5 +83,39 @@ public static class Database
         bool exists = connection.Query<(int Id, string Name, string Type, int NotNull, string DefaultValue, int PrimaryKey)>($"PRAGMA table_info(\"{table}\")")
             .Any(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase));
         if (!exists) connection.Execute($"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type}");
+    }
+
+    private static void EnsureReservationSupportsHotSeats(SqliteConnection connection)
+    {
+        var columns = connection.Query<(int Cid, string Name, string Type, int NotNull, string? DefaultValue, int Pk)>(
+            "PRAGMA table_info(Reservation)");
+        bool hasHotSeatIds = columns.Any(column => column.Name.Equals("HotSeatIDs", StringComparison.OrdinalIgnoreCase));
+        bool tableIdIsRequired = columns.FirstOrDefault(column => column.Name.Equals("TableID", StringComparison.OrdinalIgnoreCase)).NotNull != 0;
+        if (hasHotSeatIds && !tableIdIsRequired) return;
+
+        connection.Execute("PRAGMA foreign_keys = OFF");
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(@"
+            CREATE TABLE Reservation_new (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Timeslot TEXT NOT NULL,
+                Date DATETIME NOT NULL,
+                PartySize INTEGER NOT NULL,
+                UserID INTEGER NOT NULL,
+                TableID INTEGER NULL,
+                HotSeatIDs TEXT NULL,
+                FOREIGN KEY (UserID) REFERENCES User (ID),
+                FOREIGN KEY (TableID) REFERENCES ""Table"" (ID)
+            )", transaction: transaction);
+
+        string existingHotSeatIds = hasHotSeatIds ? "HotSeatIDs" : "NULL";
+        connection.Execute($@"
+            INSERT INTO Reservation_new (ID, Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs)
+            SELECT ID, Timeslot, Date, PartySize, UserID, TableID, {existingHotSeatIds}
+            FROM Reservation", transaction: transaction);
+        connection.Execute("DROP TABLE Reservation", transaction: transaction);
+        connection.Execute("ALTER TABLE Reservation_new RENAME TO Reservation", transaction: transaction);
+        transaction.Commit();
+        connection.Execute("PRAGMA foreign_keys = ON");
     }
 }

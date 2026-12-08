@@ -37,6 +37,15 @@ public static class MyReservation
             }
 
             ReservationModel selectedReservation = reservations[selectedIndex];
+            if (!string.IsNullOrWhiteSpace(selectedReservation.AdminMessage))
+            {
+                Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(selectedReservation.AdminMessage);
+                Console.ResetColor();
+                Console.WriteLine("Press any key to continue...");
+                Console.ReadKey(true);
+            }
             AdminFunctions.EditReservation(selectedReservation);
         }
     }

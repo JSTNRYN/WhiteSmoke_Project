@@ -11,6 +11,11 @@ public const int MaxY = 5;
         return TableAccess.GetAll();
     }
 
+    public static TableModel? GetTableById(int id)
+    {
+        return TableAccess.GetById(id);
+    }
+
     public static void ValidateTableExists(int id)
     {
         if (TableAccess.GetById(id) == null)
