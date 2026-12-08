@@ -145,4 +145,71 @@ public class ReservationLogic
         ReservationAccess.Delete(id);
         return true;
     }
+
+    public static string CleanIBAN(string input) => input.Replace(" ", "").ToUpper();
+
+    public static bool IBANLandCodeCheck(string input)
+    {
+        string text = CleanIBAN(input);
+        if (text is null || text == "")
+        {
+            return false;
+        }
+
+        if (text.Length < 2)
+        {
+            return false;
+        }
+
+        string landCode = text.Substring(0, 2);
+        return landCode.Equals("NL");
+    }
+
+    public static bool IBANLength(string input) => CleanIBAN(input).Length == 18;
+
+    public static bool IBANBankCode(string input)
+    {
+        string text = CleanIBAN(input);
+        string[] dutchBackCodes = ["INGB", "ABNA", "RABO"];
+
+        foreach(string bankCode in dutchBackCodes)
+        {
+            if(text.Contains(bankCode))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static bool IBANValidate(string input)
+    {
+        if (!IBANLength(input) || !IBANLandCodeCheck(input))
+        {
+            return false;
+        }
+
+        string cleanedInput = CleanIBAN(input);
+        string rearranged = cleanedInput[4..] + cleanedInput[..4];
+
+        int remainder = 0;
+        foreach (char character in rearranged)
+        {
+            if (char.IsAsciiDigit(character))
+            {
+                remainder = (remainder * 10 + (character - '0')) % 97;
+            }
+            else if (char.IsAsciiLetterUpper(character))
+            {
+                remainder = (remainder * 100 + character - 'A' + 10) % 97;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return remainder == 1;
+    }
 }
