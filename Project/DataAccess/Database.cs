@@ -94,34 +94,28 @@ public static class Database
         if (hasHotSeatIds && !tableIdIsRequired) return;
 
         connection.Execute("PRAGMA foreign_keys = OFF");
-        try
-        {
-            using var transaction = connection.BeginTransaction();
-            connection.Execute(@"
-                CREATE TABLE Reservation_new (
-                    ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                    Timeslot TEXT NOT NULL,
-                    Date DATETIME NOT NULL,
-                    PartySize INTEGER NOT NULL,
-                    UserID INTEGER NOT NULL,
-                    TableID INTEGER NULL,
-                    HotSeatIDs TEXT NULL,
-                    FOREIGN KEY (UserID) REFERENCES User (ID),
-                    FOREIGN KEY (TableID) REFERENCES ""Table"" (ID)
-                )", transaction: transaction);
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(@"
+            CREATE TABLE Reservation_new (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Timeslot TEXT NOT NULL,
+                Date DATETIME NOT NULL,
+                PartySize INTEGER NOT NULL,
+                UserID INTEGER NOT NULL,
+                TableID INTEGER NULL,
+                HotSeatIDs TEXT NULL,
+                FOREIGN KEY (UserID) REFERENCES User (ID),
+                FOREIGN KEY (TableID) REFERENCES ""Table"" (ID)
+            )", transaction: transaction);
 
-            string existingHotSeatIds = hasHotSeatIds ? "HotSeatIDs" : "NULL";
-            connection.Execute($@"
-                INSERT INTO Reservation_new (ID, Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs)
-                SELECT ID, Timeslot, Date, PartySize, UserID, TableID, {existingHotSeatIds}
-                FROM Reservation", transaction: transaction);
-            connection.Execute("DROP TABLE Reservation", transaction: transaction);
-            connection.Execute("ALTER TABLE Reservation_new RENAME TO Reservation", transaction: transaction);
-            transaction.Commit();
-        }
-        finally
-        {
-            connection.Execute("PRAGMA foreign_keys = ON");
-        }
+        string existingHotSeatIds = hasHotSeatIds ? "HotSeatIDs" : "NULL";
+        connection.Execute($@"
+            INSERT INTO Reservation_new (ID, Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs)
+            SELECT ID, Timeslot, Date, PartySize, UserID, TableID, {existingHotSeatIds}
+            FROM Reservation", transaction: transaction);
+        connection.Execute("DROP TABLE Reservation", transaction: transaction);
+        connection.Execute("ALTER TABLE Reservation_new RENAME TO Reservation", transaction: transaction);
+        transaction.Commit();
+        connection.Execute("PRAGMA foreign_keys = ON");
     }
 }
