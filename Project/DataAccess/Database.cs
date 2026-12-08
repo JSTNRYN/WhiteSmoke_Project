@@ -49,6 +49,7 @@ public static class Database
             );");
 
         AddColumnIfMissing(connection, "User", "DATEOFBIRTH", "TEXT");
+        AddColumnIfMissing(connection, "Reservation", "AdminMessage", "TEXT");
         AddColumnIfMissing(connection, "MenuItem", "MENU", "TEXT");
         AddColumnIfMissing(connection, "MenuItem", "NAME", "TEXT NOT NULL DEFAULT ''");
         AddColumnIfMissing(connection, "MenuItem", "CATEGORY", "TEXT");

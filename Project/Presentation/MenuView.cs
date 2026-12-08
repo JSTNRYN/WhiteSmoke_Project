@@ -1,6 +1,6 @@
 public static class MenuView
 {
-    private static readonly string[] _editOptions = ["Hide/Show", "Update", "Go back"];
+    private static readonly string[] _editOptions = ["Hide/Show", "Update", "Delete", "Go back"];
     private static readonly string[] _propertyOptions = ["Name", "Description", "Menu type", "Category", "Price", "Adult item", "Save and go back"];
 
     public static void ShowMenu()
@@ -109,9 +109,57 @@ public static class MenuView
                     EditProperties(menu);
                     break;
                 case 2:
+                    if (DeleteMenuItem(menu)) return;
+                    break;
+                case 3:
                     return;
             }
         }
+    }
+
+    private static bool DeleteMenuItem(MenuItemModel menu)
+    {
+        Console.Clear();
+        List<ReservationModel> affected = MenuLogic.GetAffectedReservations(menu.Id);
+
+        if (affected.Count > 0)
+        {
+            Console.WriteLine($"Affected reservations containing '{menu.Name}':");
+            Console.WriteLine(new string('-', 60));
+            foreach (ReservationModel res in affected)
+            {
+                Console.WriteLine($"Reservation #{res.Id} - {res.Date} ({res.TimeSlot}) - {res.PartySize}p - Table #{res.TableId}");
+            }
+            Console.WriteLine(new string('-', 60));
+            Console.WriteLine();
+        }
+        else
+        {
+            Console.WriteLine($"No reservations currently contain '{menu.Name}'.\n");
+        }
+
+        Console.WriteLine($"Are you sure you want to permanently delete '{menu.Name}'? This cannot be undone.\n");
+        if (Menu.InteractiveMenu(["Yes, delete permanently", "No, cancel"]) != 0)
+        {
+            return false;
+        }
+
+        string? adminMessage = null;
+        if (affected.Count > 0)
+        {
+            Console.Clear();
+            Console.WriteLine("Do you want to leave a message for the affected customers?\n");
+            if (Menu.InteractiveMenu(["Yes", "No"]) == 0)
+            {
+                Console.Write("Enter message for affected customers: ");
+                adminMessage = Console.ReadLine()?.Trim();
+            }
+        }
+
+        MenuLogic.Delete(menu.Id, adminMessage);
+        Console.WriteLine($"\n'{menu.Name}' has been permanently deleted. Press any key...");
+        Console.ReadKey(true);
+        return true;
     }
 
     private static void EditProperties(MenuItemModel menu)
