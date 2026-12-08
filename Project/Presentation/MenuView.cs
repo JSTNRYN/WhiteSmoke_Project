@@ -1,6 +1,7 @@
 public static class MenuView
 {
-    private static readonly string[] _editOptions = ["Hide/Show", "Update", "Go back"];
+    private static readonly string[] _editOptions = ["Hide/Show", "Update", "Delete", "Go back"];
+    private static readonly string[] _propertyOptions = ["Name", "Description", "Menu type", "Category", "Price", "Adult item", "Save and go back"];
 
     public static void ShowMenu()
     {
@@ -105,11 +106,129 @@ public static class MenuView
                     menu.IsViewable = menu.IsViewable ? false : true;
                     break;
                 case 1:
-                    MenuLogic.Update(menu);
+                    EditProperties(menu);
                     break;
                 case 2:
+                    if (DeleteMenuItem(menu)) return;
+                    break;
+                case 3:
                     return;
             }
+        }
+    }
+
+    private static bool DeleteMenuItem(MenuItemModel menu)
+    {
+        Console.Clear();
+        List<ReservationModel> affected = MenuLogic.GetAffectedReservations(menu.Id);
+
+        if (affected.Count > 0)
+        {
+            Console.WriteLine($"Affected reservations containing '{menu.Name}':");
+            Console.WriteLine(new string('-', 60));
+            foreach (ReservationModel res in affected)
+            {
+                Console.WriteLine($"Reservation #{res.Id} - {res.Date} ({res.TimeSlot}) - {res.PartySize}p - Table #{res.TableId}");
+            }
+            Console.WriteLine(new string('-', 60));
+            Console.WriteLine();
+        }
+        else
+        {
+            Console.WriteLine($"No reservations currently contain '{menu.Name}'.\n");
+        }
+
+        Console.WriteLine($"Are you sure you want to permanently delete '{menu.Name}'? This cannot be undone.\n");
+        if (Menu.InteractiveMenu(["Yes, delete permanently", "No, cancel"]) != 0)
+        {
+            return false;
+        }
+
+        string? adminMessage = null;
+        if (affected.Count > 0)
+        {
+            Console.Clear();
+            Console.WriteLine("Do you want to leave a message for the affected customers?\n");
+            if (Menu.InteractiveMenu(["Yes", "No"]) == 0)
+            {
+                Console.Write("Enter message for affected customers: ");
+                string? input = Console.ReadLine()?.Trim();
+                if (!string.IsNullOrWhiteSpace(input))
+                {
+                    adminMessage = $"Notice from restaurant about ({menu.Description}): {input}";
+                }
+            }
+        }
+
+        MenuLogic.Delete(menu.Id, adminMessage);
+        Console.WriteLine($"\n'{menu.Name}' has been permanently deleted. Press any key...");
+        Console.ReadKey(true);
+        return true;
+    }
+
+    private static void EditProperties(MenuItemModel menu)
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine($"Editing menu item {menu.Id}");
+            Console.WriteLine();
+            Console.WriteLine($"Name:        {menu.Name}");
+            Console.WriteLine($"Description: {menu.Description}");
+            Console.WriteLine($"Menu type:   {menu.Menu}");
+            Console.WriteLine($"Category:    {menu.Category}");
+            Console.WriteLine($"Price:       {menu.UnitPrice:F2}");
+            Console.WriteLine($"Adult item:  {(menu.Adult ? "Yes" : "No")}");
+            Console.WriteLine();
+
+            int choice = Menu.InteractiveMenu(_propertyOptions);
+            switch (choice)
+            {
+                case 0:
+                    menu.Name = AskText("New name", menu.Name);
+                    break;
+                case 1:
+                    menu.Description = AskText("New description", menu.Description);
+                    break;
+                case 2:
+                    menu.Menu = AskText("New menu type", menu.Menu);
+                    break;
+                case 3:
+                    menu.Category = AskText("New category", menu.Category);
+                    break;
+                case 4:
+                    menu.UnitPrice = AskPrice(menu.UnitPrice);
+                    break;
+                case 5:
+                    menu.Adult = !menu.Adult;
+                    break;
+                case 6:
+                    MenuLogic.Update(menu);
+                    return;
+            }
+        }
+    }
+
+    private static string AskText(string label, string currentValue)
+    {
+        Console.Write($"{label} (Enter keeps '{currentValue}'): ");
+        string value = Console.ReadLine()?.Trim() ?? string.Empty;
+        return string.IsNullOrWhiteSpace(value) ? currentValue : value;
+    }
+
+    private static double AskPrice(double currentValue)
+    {
+        while (true)
+        {
+            Console.Write($"New price (Enter keeps {currentValue:F2}): ");
+            string value = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(value)) return currentValue;
+
+            value = value.Replace(',', '.');
+            if (double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double price) && price >= 0)
+                return price;
+
+            Console.WriteLine("Invalid price. Enter a positive number, for example 12.50.");
         }
     }
 }

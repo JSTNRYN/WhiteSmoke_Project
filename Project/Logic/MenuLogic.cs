@@ -86,4 +86,14 @@ public class MenuLogic
             _ => category.Trim()
         };
     }
+
+    public static List<ReservationModel> GetAffectedReservations(int menuItemId)
+    {
+        return MenuItemAccess.GetAffectedReservations(menuItemId);
+    }
+
+    public static void Delete(int menuItemId, string? adminMessage)
+    {
+        MenuItemAccess.Delete(menuItemId, adminMessage);
+    }
 }
