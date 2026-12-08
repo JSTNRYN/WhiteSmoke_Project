@@ -87,7 +87,8 @@ static class Menu
     private static void ShowFoodMenu()
     {
         List<MenuItemModel> list = MenuLogic.GetNonAdminMenuItems();
-        MenuView.PrintItems(list);
+        list = MenuView.ChooseMenu(list);
+        if (list.Count > 0) MenuView.PrintItems(list);
         Console.ForegroundColor = ConsoleColor.DarkYellow;
         Console.WriteLine("Press Enter to return...");
         Console.ResetColor();
@@ -340,7 +341,7 @@ Opening hours
             // Console.WriteLine("Press enter to confirm option");
             for (int i = 0; i < menuOptions.Length; i++)
             {
-                Console.WriteLine($"{(option == i ? $"* {menuOptions[i]}" : $"  {menuOptions[i]}")}");
+                Console.WriteLine($"{(option == i ? $"→ {menuOptions[i]}" : $"  {menuOptions[i]}")}");
             }
 
             key = Console.ReadKey(true);
