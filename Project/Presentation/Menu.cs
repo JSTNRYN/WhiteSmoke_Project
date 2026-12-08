@@ -167,11 +167,11 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
     {
         while (true)
         {
-            Console.Write($"New {label}: ");
+            Console.Write($"New {label} (letters and spaces only, at least 2 characters): ");
             string input = Console.ReadLine()?.Trim() ?? "";
             if (input == "") return currentName;
             if (UserLogic.ValidateName(input)) return input;
-            ShowInvalidChoiceWithMsg("A name can only contain letters and spaces.", 2000);
+            ShowInvalidChoiceWithMsg("A name can only contain letters and spaces, and must be at least 2 characters", 2000);
         }
     }
 
@@ -179,7 +179,7 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
     {
         while (true)
         {
-            Console.Write("New email: ");
+            Console.Write("New email (name@domain.com): ");
             string input = Console.ReadLine()?.Trim().ToLower() ?? "";
             if (input == "") return currentEmail;
             if (input == currentEmail.ToLower()) return currentEmail;
@@ -191,12 +191,12 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
     {
         while (true)
         {
-            Console.Write("New date of birth (dd-mm-yyyy): ");
+            Console.Write("New date of birth (DD-MM-YYYY): ");
             string input = Console.ReadLine()?.Trim() ?? "";
             if (input == "") return currentDob;
             if (!UserLogic.ValidateDob(input))
             {
-                ShowInvalidChoiceWithMsg("Invalid date. Use dd-mm-yyyy, and the date can't be in the future.", 2000);
+                ShowInvalidChoiceWithMsg("Invalid date. Use DD-MM-YYYY, and the date can't be in the future.", 2000);
                 continue;
             }
 
@@ -213,24 +213,33 @@ private static bool ConfirmChange(string label, string oldValue, string newValue
     {
         while (true)
         {
-            Console.Write("New phone number: ");
+            Console.Write("New phone number (+31612345678 or 0612345678): ");
             string input = Console.ReadLine()?.Replace(" ", "") ?? "";
             if (input == "") return currentPhone;
             if (UserLogic.ValidatePhoneNumber(input)) return input;
-            ShowInvalidChoiceWithMsg("Invalid phone number. Use a format like +31612345678.", 2000);
+            ShowInvalidChoiceWithMsg("Invalid phone number. Use a format like +31612345678, or 0612345678", 2000);
         }
     }
 
     private static string AskNewPassword()
     {
-        string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ");
+        string oldPassword = UserLogic.InterceptPassword("Please enter your old password: ").Trim();
         if (!UserLogic.CheckIfPasswordsMatch(oldPassword))
         {
             ShowInvalidChoiceWithMsg("Your old password was wrong.", 2000);
             return "";
         }
-        return UserLogic.InterceptPassword("Please enter your new password: ");
-    }
+
+        const string newPasswordPrompt = "Please enter your new password (min. 6 characters, including a special character): ";
+        string newPassword = UserLogic.InterceptPassword(newPasswordPrompt).Trim();
+        while (!UserLogic.ValidatePassword(newPassword))
+        {
+            ShowInvalidChoiceWithMsg("Password does not meet the requirements!", 2000);
+            newPassword = UserLogic.InterceptPassword(newPasswordPrompt).Trim();
+        }
+
+        return newPassword;
+    } 
 
     private static bool AskDeleteAccount()
     {
