@@ -333,7 +333,7 @@ public class UserLogic
 
     public static List<UserModel> SearchCustomers(string searchTerm)
     {
-        List<UserModel> allCustomers = GetAllCustomers_ExceptPassword();
+        List<UserModel> allCustomers = GetCustomers();
         return allCustomers.Where(a => a.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) 
         || a.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
         a.EmailAddress.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();

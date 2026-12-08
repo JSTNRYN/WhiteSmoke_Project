@@ -81,7 +81,7 @@ public static class AdminFunctions
     private static List<UserModel>? SearchCustomers()
     {
         Console.Clear();
-        Console.Write("Enter a first name to search for (leave empty to show all customers): ");
+        Console.Write("Enter a search term (leave empty to show all customers): ");
         string searchTerm = Console.ReadLine()?.Trim();
 
         if (searchTerm == string.Empty)
