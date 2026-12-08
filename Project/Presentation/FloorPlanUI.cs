@@ -1,5 +1,7 @@
 public static class FloorPlanUI
 {
+    public const int HotSeatCount = 10;
+
     public static void Show()
     {
         if (!UserLogic.IsLoggedIn() || !UserLogic.IsAdmin())
@@ -40,11 +42,11 @@ public static class FloorPlanUI
         DrawTableRows(TableLogic.GetAllTables());
     }
 
-    public static void DrawReservationFloorPlan(List<TableModel> reservationTables, List<long> reservedTableIds)
+    public static void DrawReservationFloorPlan(List<TableModel> reservationTables, List<long> reservedTableIds, List<int>? reservedHotSeatIds = null)
     {
         DrawRoomLayout();
         Console.WriteLine("TABLES & DINING - choose by table number");
-        DrawTableRows(reservationTables, reservedTableIds);
+        DrawTableRows(reservationTables, reservedTableIds, reservedHotSeatIds);
     }
 
     private static void DrawRoomLayout()
@@ -64,7 +66,7 @@ public static class FloorPlanUI
         return new string(' ', left) + text + new string(' ', width - text.Length - left);
     }
 
-    private static void DrawTableRows(List<TableModel> tables, List<long>? reservedTableIds = null)
+    private static void DrawTableRows(List<TableModel> tables, List<long>? reservedTableIds = null, List<int>? reservedHotSeatIds = null)
     {
         const int leftWidth = 24;
         const int yWidth = 6;
@@ -76,23 +78,25 @@ public static class FloorPlanUI
 
         var leftSide = new List<string>
         {
-            "+----------------------+",
-            "|         BAR          |",
-            "| B1 B2 B3 B4 B5 B6... |",
-            "+----------------------+",
-            "+----------------------+",
-            "|      HOT SEATS       |",
-            "| H1 H2 H3 H4 H5 H6    |",
-            "| H7 H8  +--------+    |",
-            "| H9 H10 | KITCHEN|    |",
-            "+--------+--------+----+",
-            "+----------------------+",
-            "|      RESTROOMS       |",
-            "| Women Men Accessible |",
-            "+----------------------+"
+            "+-------------------------+",
+            "|           BAR           |",
+            "| B1 B2 B3 B4 B5 B6 B7 B8 |",
+            "+-------------------------+",
+            "+-------------------------+",
+            "|        HOT SEATS        |",
+            "|        H1 H2 H3         |",
+            "|       +---------+       |",
+            "|  H4   | KITCHEN |   H5  |",
+            "|  H6   |         |   H7  |",
+            "|       +---------+       |",
+            "|        H8 H9 H10        |",
+            "+-------------------------+",
+            "+-------------------------+",
+            "|        RESTROOMS        |",
+            "|  Women  Men  Accessible |",
+            "+-------------------------+"
         };
 
-        // Rechterkant: (tekst, rijnummer). Rijnummer is alleen gevuld bij een tafelrij.
         var rightSide = new List<(string Text, int? Y)>
         {
             (separator, null),
@@ -117,7 +121,7 @@ public static class FloorPlanUI
         for (int i = 0; i < lineCount; i++)
         {
             string left = i < leftSide.Count ? leftSide[i] : "";
-            Console.Write(left.PadRight(leftWidth));
+            WriteRoomLine(left, leftWidth, reservedHotSeatIds);
             Console.Write("    ");
 
             if (i < rightSide.Count)
@@ -161,6 +165,37 @@ public static class FloorPlanUI
 
             Console.WriteLine();   // elke regel sluit nu af
         }
+    }
+
+    private static void WriteRoomLine(string line, int width, List<int>? reservedHotSeatIds)
+    {
+        if (reservedHotSeatIds == null)
+        {
+            Console.Write(line.PadRight(width));
+            return;
+        }
+
+        var reserved = reservedHotSeatIds.ToHashSet();
+        for (int index = 0; index < line.Length;)
+        {
+            if (line[index] == 'H' && index + 1 < line.Length && char.IsDigit(line[index + 1]))
+            {
+                int end = index + 1;
+                while (end < line.Length && char.IsDigit(line[end])) end++;
+                int seatId = int.Parse(line[(index + 1)..end]);
+                Console.ForegroundColor = reserved.Contains(seatId) ? ConsoleColor.Red : ConsoleColor.Green;
+                Console.Write(line[index..end]);
+                Console.ResetColor();
+                index = end;
+            }
+            else
+            {
+                Console.Write(line[index]);
+                index++;
+            }
+        }
+
+        if (line.Length < width) Console.Write(new string(' ', width - line.Length));
     }
 
     private static void PrintError(string message)
@@ -230,7 +265,7 @@ public static class FloorPlanUI
         Console.WriteLine("(type q to cancel)");
 
         int? capacity = ReadValidated("Capacity (2, 4 or 6): ", TableLogic.ValidateCapacity);
-        if (capacity == null) return;
+        if (capacity == null) return; 
 
         var position = ReadFreePosition();
         if (position == null) return;

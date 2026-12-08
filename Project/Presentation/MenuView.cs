@@ -122,7 +122,7 @@ public static class MenuView
     {
         while (true)
         {
-            MenuItemModel? menuCopy = MenuItemAccess.FindById(menu.Id);
+            MenuItemModel? menuCopy = MenuLogic.FindById(menu.Id);
 
             Console.Clear();
             Console.WriteLine($"ID:          {menu.Id}");
