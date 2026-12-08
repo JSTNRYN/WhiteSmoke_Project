@@ -138,7 +138,7 @@ public static void EditUserDetails(UserModel user)
                 if (ConfirmChange("phone number", user.PhoneNumber, phone)) UserLogic.UpdatePhoneNumber(user, phone);
                 break;
             case 5:
-                if (AskDeleteAccount()) return;
+                CustomerFunctions.DeleteAccount();
                 break;
             case 6:
                 string password = AskNewPassword();
