@@ -129,9 +129,16 @@ public class UserLogic
         bool extensionLongEnough = extension.Length >= 2;
         // geen twee punten naast elkaar
         bool noDoubleDots = !email.Contains("..");
+        // Check of er geen punt staat achter de @
+        int AtLocation = email.IndexOf("@");
+        bool checkNoDotAfterAt = email[AtLocation + 1] != '.';
+        // Check of er geen punt staat voor de @
+        bool checkNoDotBeforeAt = email[AtLocation - 1] != '.';
 
         return notEmpty
                && doesNotStartsWithDot
+               && checkNoDotAfterAt
+               && checkNoDotBeforeAt
                && noInvalidChars
                && hasOneAt
                && nameLongEnough
