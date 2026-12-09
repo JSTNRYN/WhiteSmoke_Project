@@ -66,6 +66,36 @@ public static class Database
             string seedPath = Path.Combine(AppContext.BaseDirectory, "DataSources", "menu-items.sql");
             connection.Execute(File.ReadAllText(seedPath));
         }
+
+        EnsureChefSpecialMenuItems(connection);
+    }
+
+    private static void EnsureChefSpecialMenuItems(SqliteConnection connection)
+    {
+        connection.Execute(@"
+            INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
+            SELECT 'chefspecial', 'Chef''s Special - 2 gangen', 'Chef''s Special', 25.0,
+                   'Een verrassingsmenu met twee gangen, samengesteld door de chef.', 0, 1
+            WHERE NOT EXISTS (
+                SELECT 1 FROM MenuItem
+                WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen'
+            );
+
+            INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
+            SELECT 'chefspecial', 'Chef''s Special - 3 gangen', 'Chef''s Special', 30.0,
+                   'Een verrassingsmenu met drie gangen, samengesteld door de chef.', 0, 1
+            WHERE NOT EXISTS (
+                SELECT 1 FROM MenuItem
+                WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen'
+            );
+
+            UPDATE MenuItem
+            SET DESCRIPTION = 'Een verrassingsmenu met twee gangen, samengesteld door de chef.'
+            WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen';
+
+            UPDATE MenuItem
+            SET DESCRIPTION = 'Een verrassingsmenu met drie gangen, samengesteld door de chef.'
+            WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen';");
     }
 
     private static void EnsureAdmin(SqliteConnection connection)
