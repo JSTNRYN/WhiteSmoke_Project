@@ -92,7 +92,7 @@ public class UserLogic
     {
         '#', '$', '%', '^', '&', '(', ')', '*', '"', '\'', ',', '/',
         '!', '?', '~', '`', '=', '[', ']', '{', '}',
-        '|', '\\', ':', ';', '<', '>', ' '
+        '|', '\\', ':', ';', '<', '>', ' ', '_'
     };
 
     public static bool IsValidEmailFormat(string email)
@@ -129,9 +129,32 @@ public class UserLogic
         bool extensionLongEnough = extension.Length >= 2;
         // geen twee punten naast elkaar
         bool noDoubleDots = !email.Contains("..");
+        // Check of er geen punt staat achter de @
+        int AtLocation = email.IndexOf("@");
+        bool checkNoDotAfterAt;
+        try
+        {
+            checkNoDotAfterAt = email[AtLocation + 1] != '.';
+        }
+        catch
+        {
+            checkNoDotAfterAt = false;
+        }
+        // Check of er geen punt staat voor de @
+        bool checkNoDotBeforeAt;
+        try
+        {
+            checkNoDotBeforeAt = email[AtLocation - 1] != '.';
+        }
+        catch
+        {
+            checkNoDotBeforeAt = false;
+        }
 
         return notEmpty
                && doesNotStartsWithDot
+               && checkNoDotAfterAt
+               && checkNoDotBeforeAt
                && noInvalidChars
                && hasOneAt
                && nameLongEnough
