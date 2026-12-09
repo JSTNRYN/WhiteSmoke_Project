@@ -218,7 +218,11 @@ public static class MakeReservation
             Console.WriteLine("Invalid input! Only 'yes' or 'no' are allowed.");
         }
     }
+    // Maakt van een begintijd 24 uur.
+    // => geeft meteen het resultaat terug in plaats van met {} en return
     private static string FormatSlot(TimeSpan start) =>
+        // {start:hh\\:mm} = de begintijd als uren:minuten, bijvoorbeeld 12:00
+        // {start + TimeSpan.FromHours(2):hh\\:mm} = de begintijd plus 2 uur, dus de eindtijd
         $"{start:hh\\:mm} - {start + TimeSpan.FromHours(2):hh\\:mm}";
 
     private static bool IsCancel(string input)
