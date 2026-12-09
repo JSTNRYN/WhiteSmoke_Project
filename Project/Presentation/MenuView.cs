@@ -59,6 +59,7 @@ public static class MenuView
 
         if (menus.Count == 0) return new List<MenuItemModel>();
 
+        if (!Console.IsOutputRedirected) Console.Clear();
         Console.WriteLine("\n=== CHOOSE A MENU ===");
         string[] options = menus.Select(group => group.Key)
             .Append("Back")
