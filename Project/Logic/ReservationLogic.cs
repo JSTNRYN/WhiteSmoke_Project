@@ -8,6 +8,38 @@ public class ReservationLogic
     {
         return ReservationAccess.GetWithUserID(User);
     }
+    
+    // Key is de dag, Value is een tuple met openingstijd en sluitingstijd
+    // Het vraagteken betekent dat de tuple null mag zijn
+    public static readonly Dictionary<DayOfWeek, (TimeSpan Open, TimeSpan Close)?> OpeningHours = new()
+    {
+        { DayOfWeek.Monday, null },
+        { DayOfWeek.Tuesday, null },
+        { DayOfWeek.Wednesday, (new TimeSpan(17, 0, 0), new TimeSpan(23, 0, 0)) },
+        { DayOfWeek.Thursday, (new TimeSpan(17, 0, 0), new TimeSpan(23, 0, 0)) },
+        { DayOfWeek.Friday, (new TimeSpan(17, 0, 0), new TimeSpan(23, 0, 0)) },
+        { DayOfWeek.Saturday, (new TimeSpan(12, 0, 0), new TimeSpan(23, 0, 0)) },
+        { DayOfWeek.Sunday, (new TimeSpan(12, 0, 0), new TimeSpan(22, 0, 0)) },
+    };
+
+
+    // Geeft een lijst terug met de begintijden van alle tijdsloten van 2 uur op een datum
+    public static List<TimeSpan> GetTimeSlots(DateTime date)
+    {
+        // lege lijst begintijden
+        var slots = new List<TimeSpan>();
+        if (OpeningHours[date.DayOfWeek] is not var (open, close)) return slots;
+        TimeSpan slotLength = TimeSpan.FromHours(2);
+
+        // Ga door zolang het hele tijdslot eindigt op of voor de sluitingstijd
+        // Na elke ronde schuift de begintijd 2 uur op
+        for (TimeSpan start = open; start + slotLength <= close; start += slotLength) //slotLength is hier dan 2
+        {
+            slots.Add(start);
+        }
+
+        return slots;
+    }
 
     public static long Write(ReservationModel reservation)
     {

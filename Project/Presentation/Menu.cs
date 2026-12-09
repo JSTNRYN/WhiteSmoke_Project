@@ -313,11 +313,11 @@ Address
 Opening hours
   Monday        Closed
   Tuesday       Closed
-  Wednesday     5:00 PM - 11:00 PM
-  Thursday      5:00 PM - 11:00 PM
-  Friday        5:00 PM - 11:00 PM
-  Saturday      12:00 PM - 11:00 PM
-  Sunday        12:00 PM - 10:00 PM
+  Wednesday     17:00 - 23:00
+  Thursday      17:00 - 23:00
+  Friday        17:00 - 23:00
+  Saturday      12:00 - 23:00
+  Sunday        12:00 - 22:00
 ");
 
         Console.WriteLine("Press enter to go back");
