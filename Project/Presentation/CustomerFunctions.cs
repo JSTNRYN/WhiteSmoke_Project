@@ -57,6 +57,7 @@ public static class CustomerFunctions
             Console.ReadKey();
             Console.Clear();
             UserLogic.Logout();
+            Menu.Start();
         }
         else if (confirmation.ToLower() == "n")
         {
