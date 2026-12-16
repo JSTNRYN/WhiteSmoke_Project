@@ -1,55 +1,56 @@
 public static class OrderView
 {
-    public static List<OrderLineModel>? AskForOrder()
-    {
-        List<MenuItemModel> menuItems = MenuLogic.GetNonAdminMenuItems();
-        List<OrderLineModel> orderLines = new List<OrderLineModel>();
+    // Created by Justin, potential AI
+    // public static List<OrderLineModel>? AskForOrder()
+    // {
+    //     List<MenuItemModel> menuItems = MenuLogic.GetNonAdminMenuItems();
+    //     List<OrderLineModel> orderLines = new List<OrderLineModel>();
 
-        if (menuItems.Count == 0)
-        {
-            Console.WriteLine("The menu is currently empty.");
-            return null;
-        }
+    //     if (menuItems.Count == 0)
+    //     {
+    //         Console.WriteLine("The menu is currently empty.");
+    //         return null;
+    //     }
 
-        while (true)
-        {
-            Console.WriteLine();
-            Console.WriteLine("=== PRE-ORDER DISHES ===");
-            Console.WriteLine("1) Browse menu by category");
-            Console.WriteLine("2) Add items by category");
-            Console.WriteLine("3) View current order");
-            Console.WriteLine("4) Finish order and proceed");
-            Console.WriteLine("5) Cancel order");
-            Console.Write("Choice: ");
+    //     while (true)
+    //     {
+    //         Console.WriteLine();
+    //         Console.WriteLine("=== PRE-ORDER DISHES ===");
+    //         Console.WriteLine("1) Browse menu by category");
+    //         Console.WriteLine("2) Add items by category");
+    //         Console.WriteLine("3) View current order");
+    //         Console.WriteLine("4) Finish order and proceed");
+    //         Console.WriteLine("5) Cancel order");
+    //         Console.Write("Choice: ");
 
-            string? choice = Console.ReadLine()?.Trim();
-            switch (choice)
-            {
-                case "1":
-                    menuItems = MenuLogic.GetNonAdminMenuItems();
-                    List<MenuItemModel> categoryItems = MenuView.ChooseMenu(menuItems);
-                    if (categoryItems.Count > 0) MenuView.PrintItems(categoryItems);
-                    Console.WriteLine("Press Enter to return...");
-                    Console.ReadLine();
-                    break;
-                case "2":
-                    menuItems = MenuLogic.GetNonAdminMenuItems();
-                    List<MenuItemModel> itemsToOrder = MenuView.ChooseMenu(menuItems);
-                    if (itemsToOrder.Count > 0) MakeOrder(itemsToOrder, orderLines);
-                    break;
-                case "3":
-                    ShowOrder(orderLines);
-                    break;
-                case "4":
-                    return orderLines;
-                case "5":
-                    return null;
-                default:
-                    Console.WriteLine("Invalid input. Please choose 1 to 5.");
-                    break;
-            }
-        }
-    }
+    //         string? choice = Console.ReadLine()?.Trim();
+    //         switch (choice)
+    //         {
+    //             case "1":
+    //                 menuItems = MenuLogic.GetNonAdminMenuItems();
+    //                 List<MenuItemModel> categoryItems = MenuView.ChooseMenu(menuItems);
+    //                 if (categoryItems.Count > 0) MenuView.PrintItems(categoryItems);
+    //                 Console.WriteLine("Press Enter to return...");
+    //                 Console.ReadLine();
+    //                 break;
+    //             case "2":
+    //                 menuItems = MenuLogic.GetNonAdminMenuItems();
+    //                 List<MenuItemModel> itemsToOrder = MenuView.ChooseMenu(menuItems);
+    //                 if (itemsToOrder.Count > 0) MakeOrder(itemsToOrder, orderLines);
+    //                 break;
+    //             case "3":
+    //                 ShowOrder(orderLines);
+    //                 break;
+    //             case "4":
+    //                 return orderLines;
+    //             case "5":
+    //                 return null;
+    //             default:
+    //                 Console.WriteLine("Invalid input. Please choose 1 to 5.");
+    //                 break;
+    //         }
+    //     }
+    // }
 
     private static void MakeOrder(List<MenuItemModel> menuItems, List<OrderLineModel> orderLines)
     {

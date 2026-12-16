@@ -337,8 +337,8 @@ Opening hours
         {
             Console.SetCursorPosition(left, top);
             
-            // Console.WriteLine("Press up/down arrows to go over the options");
-            // Console.WriteLine("Press enter to confirm option");
+            Console.WriteLine("Press up/down arrows to go over the options");
+            Console.WriteLine("Press enter to confirm option");
             for (int i = 0; i < menuOptions.Length; i++)
             {
                 Console.WriteLine($"{(option == i ? $"→ {menuOptions[i]}" : $"  {menuOptions[i]}")}");

@@ -26,7 +26,7 @@ public static class Database
         using var connection = CreateConnection();
         connection.Open();
 
-        EnsureReservationSupportsHotSeats(connection);
+        // EnsureReservationSupportsHotSeats(connection); Created by Justin, potential AI
 
         connection.Execute(@"
             CREATE TABLE IF NOT EXISTS MenuItem (
@@ -58,7 +58,7 @@ public static class Database
         AddColumnIfMissing(connection, "MenuItem", "UNITPRICE", "REAL NOT NULL DEFAULT 0");
         AddColumnIfMissing(connection, "MenuItem", "DESCRIPTION", "TEXT NOT NULL DEFAULT ''");
         AddColumnIfMissing(connection, "MenuItem", "ADULT", "INTEGER NOT NULL DEFAULT 0");
-        AddColumnIfMissing(connection, "MenuItem", "IsViewable", "INTEGER NOT NULL DEFAULT 1");
+        // AddColumnIfMissing(connection, "MenuItem", "IsViewable", "INTEGER NOT NULL DEFAULT 1"); Created by Justin, potential AI
         EnsureAdmin(connection);
 
         if (connection.ExecuteScalar<long>("SELECT COUNT(*) FROM MenuItem") == 0)
@@ -67,36 +67,38 @@ public static class Database
             connection.Execute(File.ReadAllText(seedPath));
         }
 
-        EnsureChefSpecialMenuItems(connection);
+        // Created by Justin, potential AI
+        // EnsureChefSpecialMenuItems(connection);
     }
 
-    private static void EnsureChefSpecialMenuItems(SqliteConnection connection)
-    {
-        connection.Execute(@"
-            INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
-            SELECT 'chefspecial', 'Chef''s Special - 2 gangen', 'Chef''s Special', 25.0,
-                   'Een verrassingsmenu met twee gangen, samengesteld door de chef.', 0, 1
-            WHERE NOT EXISTS (
-                SELECT 1 FROM MenuItem
-                WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen'
-            );
+    // Created by Justin, potential AI
+    // private static void EnsureChefSpecialMenuItems(SqliteConnection connection)
+    // {
+    //     connection.Execute(@"
+    //         INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
+    //         SELECT 'chefspecial', 'Chef''s Special - 2 gangen', 'Chef''s Special', 25.0,
+    //                'Een verrassingsmenu met twee gangen, samengesteld door de chef.', 0, 1
+    //         WHERE NOT EXISTS (
+    //             SELECT 1 FROM MenuItem
+    //             WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen'
+    //         );
 
-            INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
-            SELECT 'chefspecial', 'Chef''s Special - 3 gangen', 'Chef''s Special', 30.0,
-                   'Een verrassingsmenu met drie gangen, samengesteld door de chef.', 0, 1
-            WHERE NOT EXISTS (
-                SELECT 1 FROM MenuItem
-                WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen'
-            );
+    //         INSERT INTO MenuItem (MENU, NAME, CATEGORY, UNITPRICE, DESCRIPTION, ADULT, IsViewable)
+    //         SELECT 'chefspecial', 'Chef''s Special - 3 gangen', 'Chef''s Special', 30.0,
+    //                'Een verrassingsmenu met drie gangen, samengesteld door de chef.', 0, 1
+    //         WHERE NOT EXISTS (
+    //             SELECT 1 FROM MenuItem
+    //             WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen'
+    //         );
 
-            UPDATE MenuItem
-            SET DESCRIPTION = 'Een verrassingsmenu met twee gangen, samengesteld door de chef.'
-            WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen';
+    //         UPDATE MenuItem
+    //         SET DESCRIPTION = 'Een verrassingsmenu met twee gangen, samengesteld door de chef.'
+    //         WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 2 gangen';
 
-            UPDATE MenuItem
-            SET DESCRIPTION = 'Een verrassingsmenu met drie gangen, samengesteld door de chef.'
-            WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen';");
-    }
+    //         UPDATE MenuItem
+    //         SET DESCRIPTION = 'Een verrassingsmenu met drie gangen, samengesteld door de chef.'
+    //         WHERE MENU = 'chefspecial' AND NAME = 'Chef''s Special - 3 gangen';");
+    // }
 
     private static void EnsureAdmin(SqliteConnection connection)
     {
@@ -115,37 +117,38 @@ public static class Database
         if (!exists) connection.Execute($"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type}");
     }
 
-    private static void EnsureReservationSupportsHotSeats(SqliteConnection connection)
-    {
-        var columns = connection.Query<(int Cid, string Name, string Type, int NotNull, string? DefaultValue, int Pk)>(
-            "PRAGMA table_info(Reservation)");
-        bool hasHotSeatIds = columns.Any(column => column.Name.Equals("HotSeatIDs", StringComparison.OrdinalIgnoreCase));
-        bool tableIdIsRequired = columns.FirstOrDefault(column => column.Name.Equals("TableID", StringComparison.OrdinalIgnoreCase)).NotNull != 0;
-        if (hasHotSeatIds && !tableIdIsRequired) return;
+    // Created by Justin, potential AI
+    // private static void EnsureReservationSupportsHotSeats(SqliteConnection connection)
+    // {
+    //     var columns = connection.Query<(int Cid, string Name, string Type, int NotNull, string? DefaultValue, int Pk)>(
+    //         "PRAGMA table_info(Reservation)");
+    //     bool hasHotSeatIds = columns.Any(column => column.Name.Equals("HotSeatIDs", StringComparison.OrdinalIgnoreCase));
+    //     bool tableIdIsRequired = columns.FirstOrDefault(column => column.Name.Equals("TableID", StringComparison.OrdinalIgnoreCase)).NotNull != 0;
+    //     if (hasHotSeatIds && !tableIdIsRequired) return;
 
-        connection.Execute("PRAGMA foreign_keys = OFF");
-        using var transaction = connection.BeginTransaction();
-        connection.Execute(@"
-            CREATE TABLE Reservation_new (
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                Timeslot TEXT NOT NULL,
-                Date DATETIME NOT NULL,
-                PartySize INTEGER NOT NULL,
-                UserID INTEGER NOT NULL,
-                TableID INTEGER NULL,
-                HotSeatIDs TEXT NULL,
-                FOREIGN KEY (UserID) REFERENCES User (ID),
-                FOREIGN KEY (TableID) REFERENCES ""Table"" (ID)
-            )", transaction: transaction);
+    //     connection.Execute("PRAGMA foreign_keys = OFF");
+    //     using var transaction = connection.BeginTransaction();
+    //     connection.Execute(@"
+    //         CREATE TABLE Reservation_new (
+    //             ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    //             Timeslot TEXT NOT NULL,
+    //             Date DATETIME NOT NULL,
+    //             PartySize INTEGER NOT NULL,
+    //             UserID INTEGER NOT NULL,
+    //             TableID INTEGER NULL,
+    //             HotSeatIDs TEXT NULL,
+    //             FOREIGN KEY (UserID) REFERENCES User (ID),
+    //             FOREIGN KEY (TableID) REFERENCES ""Table"" (ID)
+    //         )", transaction: transaction);
 
-        string existingHotSeatIds = hasHotSeatIds ? "HotSeatIDs" : "NULL";
-        connection.Execute($@"
-            INSERT INTO Reservation_new (ID, Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs)
-            SELECT ID, Timeslot, Date, PartySize, UserID, TableID, {existingHotSeatIds}
-            FROM Reservation", transaction: transaction);
-        connection.Execute("DROP TABLE Reservation", transaction: transaction);
-        connection.Execute("ALTER TABLE Reservation_new RENAME TO Reservation", transaction: transaction);
-        transaction.Commit();
-        connection.Execute("PRAGMA foreign_keys = ON");
-    }
+    //     string existingHotSeatIds = hasHotSeatIds ? "HotSeatIDs" : "NULL";
+    //     connection.Execute($@"
+    //         INSERT INTO Reservation_new (ID, Timeslot, Date, PartySize, UserID, TableID, HotSeatIDs)
+    //         SELECT ID, Timeslot, Date, PartySize, UserID, TableID, {existingHotSeatIds}
+    //         FROM Reservation", transaction: transaction);
+    //     connection.Execute("DROP TABLE Reservation", transaction: transaction);
+    //     connection.Execute("ALTER TABLE Reservation_new RENAME TO Reservation", transaction: transaction);
+    //     transaction.Commit();
+    //     connection.Execute("PRAGMA foreign_keys = ON");
+    // }
 }

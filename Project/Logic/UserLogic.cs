@@ -236,7 +236,7 @@ public class UserLogic
         };
 
         // losse woorden van de naam
-        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries); // Potential AI usage
         // geen cijfers of speciale tekens
         bool noInvalidChars = !name.Any(c => list.Contains(c) || list2.Contains(c));
         // minimaal 2 tekens

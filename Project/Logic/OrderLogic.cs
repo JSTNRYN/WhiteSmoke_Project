@@ -1,5 +1,6 @@
 public static class OrderLogic
 {
+    // Created by Justin, potential AI
     public static double GetTotal(List<OrderLineModel> orderLines)
     {
         double total = 0;
@@ -20,15 +21,17 @@ public static class OrderLogic
         return OrderAccess.GetLines(reservationId);
     }
 
-    public static bool CanOrder(UserModel? user, MenuItemModel item)
-    {
-        if (MenuLogic.IsAdultItem(item))
-        {
-            return UserLogic.IsAdult(user?.DateOfBirth);
-        }
-        return true;
-    }
+    // Created by Justin, potential AI
+    // public static bool CanOrder(UserModel? user, MenuItemModel item)
+    // {
+    //     if (MenuLogic.IsAdultItem(item))
+    //     {
+    //         return UserLogic.IsAdult(user?.DateOfBirth);
+    //     }
+    //     return true;
+    // }
 
+    // Created by Justin, potential AI
     public static void AddOrUpdateLine(List<OrderLineModel> lines, MenuItemModel item, int quantity)
     {
         OrderLineModel? existing = null;

@@ -1,3 +1,5 @@
+// Created by Justin, potential AI
+// The whole class
 public static class TableLogic
 {
 

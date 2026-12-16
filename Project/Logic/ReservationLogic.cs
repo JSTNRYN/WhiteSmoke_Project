@@ -8,9 +8,10 @@ public class ReservationLogic
     {
         return ReservationAccess.GetWithUserID(User);
     }
-    
+
     // Key is de dag, Value is een tuple met openingstijd en sluitingstijd
     // Het vraagteken betekent dat de tuple null mag zijn
+    // Potential AI
     public static readonly Dictionary<DayOfWeek, (TimeSpan Open, TimeSpan Close)?> OpeningHours = new()
     {
         { DayOfWeek.Monday, null },
@@ -52,92 +53,101 @@ public class ReservationLogic
             reservation.HotSeatIDs);
     }
 
-    public static List<TableModel> GetTablesForReservation(int partySize)
-    {
-        ReservationModel reservation = new ReservationModel
-        {
-            PartySize = partySize
-        };
-        return GetTablesForReservation(reservation);
-    }
+    // Created by Justin, potential AI
+    // public static List<TableModel> GetTablesForReservation(int partySize)
+    // {
+    //     ReservationModel reservation = new ReservationModel
+    //     {
+    //         PartySize = partySize
+    //     };
+    //     return GetTablesForReservation(reservation);
+    // }
 
-    public static List<TableModel> GetTablesForReservation(ReservationModel reservation)
-    {
-        return TableAccess.GetWithMinimumCapacity((int)reservation.PartySize);
-    }
+    // Created by Justin, potential AI
+    // public static List<TableModel> GetTablesForReservation(ReservationModel reservation)
+    // {
+    //     return TableAccess.GetWithMinimumCapacity((int)reservation.PartySize);
+    // }
 
-    public static List<TableModel> GetAvailableTables(ReservationModel reservation)
-    {
-        List<long> reservedTableIds = GetReservedTableIds(reservation);
-        List<TableModel> availableTables = new List<TableModel>();
+    // Created by Justin, potential AI
+    // public static List<TableModel> GetAvailableTables(ReservationModel reservation)
+    // {
+    //     List<long> reservedTableIds = GetReservedTableIds(reservation);
+    //     List<TableModel> availableTables = new List<TableModel>();
 
-        foreach (TableModel table in TableAccess.GetWithMinimumCapacity((int)reservation.PartySize))
-        {
-            if (!reservedTableIds.Contains(table.Id))
-            {
-                availableTables.Add(table);
-            }
-        }
+    //     foreach (TableModel table in TableAccess.GetWithMinimumCapacity((int)reservation.PartySize))
+    //     {
+    //         if (!reservedTableIds.Contains(table.Id))
+    //         {
+    //             availableTables.Add(table);
+    //         }
+    //     }
 
-        return availableTables;
-    }
+    //     return availableTables;
+    // }
 
-    public static List<TableModel> GetAvailableTables(string date, int partySize, string timeSlot)
-    {
-        return GetAvailableTables(new ReservationModel
-        {
-            Date = date,
-            PartySize = partySize,
-            TimeSlot = timeSlot
-        });
-    }
+    // Created by Justin, potential AI
+    // public static List<TableModel> GetAvailableTables(string date, int partySize, string timeSlot)
+    // {
+    //     return GetAvailableTables(new ReservationModel
+    //     {
+    //         Date = date,
+    //         PartySize = partySize,
+    //         TimeSlot = timeSlot
+    //     });
+    // }
 
-    public static List<long> GetReservedTableIds(ReservationModel reservation, long? ignoreReservationId = null)
-    {
-        List<long> reservedTableIds = new List<long>();
+    // Created by Justin, potential AI
+    // public static List<long> GetReservedTableIds(ReservationModel reservation, long? ignoreReservationId = null)
+    // {
+    //     List<long> reservedTableIds = new List<long>();
 
-        foreach (var existing in ReservationAccess.GetAllByDate(reservation.Date))
-        {
-            if (existing.TimeSlot == reservation.TimeSlot && existing.Id != ignoreReservationId)
-            {
-                if (existing.TableId.HasValue)
-                    reservedTableIds.Add(existing.TableId.Value);
-            }
-        }
+    //     foreach (var existing in ReservationAccess.GetAllByDate(reservation.Date))
+    //     {
+    //         if (existing.TimeSlot == reservation.TimeSlot && existing.Id != ignoreReservationId)
+    //         {
+    //             if (existing.TableId.HasValue)
+    //                 reservedTableIds.Add(existing.TableId.Value);
+    //         }
+    //     }
 
-        return reservedTableIds;
-    }
+    //     return reservedTableIds;
+    // }
 
-    public static List<int> GetReservedHotSeatIds(string date, string timeSlot, long? ignoreReservationId = null)
-    {
-        return ReservationAccess.GetAllByDate(date)
-            .Where(reservation => reservation.TimeSlot == timeSlot && reservation.Id != ignoreReservationId)
-            .SelectMany(reservation => ParseHotSeatIds(reservation.HotSeatIDs))
-            .Distinct()
-            .ToList();
-    }
+    // Created by Justin, potential AI
+    // public static List<int> GetReservedHotSeatIds(string date, string timeSlot, long? ignoreReservationId = null)
+    // {
+    //     return ReservationAccess.GetAllByDate(date)
+    //         .Where(reservation => reservation.TimeSlot == timeSlot && reservation.Id != ignoreReservationId)
+    //         .SelectMany(reservation => ParseHotSeatIds(reservation.HotSeatIDs))
+    //         .Distinct()
+    //         .ToList();
+    // }
 
-    public static List<int> ParseHotSeatIds(string? hotSeatIds)
-    {
-        var ids = new List<int>();
-        if (hotSeatIds == null)
-            return ids;
+    // Created by Justin, potential AI
+    // public static List<int> ParseHotSeatIds(string? hotSeatIds)
+    // {
+    //     var ids = new List<int>();
+    //     if (hotSeatIds == null)
+    //         return ids;
 
-        foreach (var part in hotSeatIds.Split(','))
-        {
-            if (int.TryParse(part.Trim().TrimStart('H', 'h'), out var id) && !ids.Contains(id))
-                ids.Add(id);
-        }
+    //     foreach (var part in hotSeatIds.Split(','))
+    //     {
+    //         if (int.TryParse(part.Trim().TrimStart('H', 'h'), out var id) && !ids.Contains(id))
+    //             ids.Add(id);
+    //     }
 
-        return ids;
-    }
+    //     return ids;
+    // }
 
-    public static double GetDeposit(ReservationModel reservation)
-    {
-        return reservation.TableId.HasValue
-            ? 30
-            : ParseHotSeatIds(reservation.HotSeatIDs).Count * 50;
-    }
+    // Created by Justin, potential AI
+    // public static double GetDeposit(ReservationModel reservation)
+    // {
+    //     return reservation.TableId.HasValue
+    //         ? 30
+    //         : ParseHotSeatIds(reservation.HotSeatIDs).Count * 50;
+    // }
+
 
     public static bool IsValidateDate(string date)
     {
@@ -167,7 +177,7 @@ public class ReservationLogic
         return DateTime.TryParseExact(date, "dd-MM-yyyy", new CultureInfo("nl-NL"), DateTimeStyles.None, out _);
     }
 
-        public static List<ReservationModel> GetAll()
+    public static List<ReservationModel> GetAll()
     {
         return ReservationAccess.GetAll();
     }
@@ -238,9 +248,9 @@ public class ReservationLogic
         string text = CleanIBAN(input);
         string[] dutchBackCodes = ["INGB", "ABNA", "RABO"];
 
-        foreach(string bankCode in dutchBackCodes)
+        foreach (string bankCode in dutchBackCodes)
         {
-            if(text.Contains(bankCode))
+            if (text.Contains(bankCode))
             {
                 return true;
             }
