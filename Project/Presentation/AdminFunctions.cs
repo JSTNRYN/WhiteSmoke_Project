@@ -1,6 +1,6 @@
 public static class AdminFunctions
 {
-    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and edit the floor plan", "View and manage customers", "View and edit reservations", "Back to main menu"];
+    private static readonly string[] _adminMenuOptions = ["Manage Menu Items", "View and manage customers", "View and edit reservations", "Back to main menu"];
     
     public static UserModel SelectCustomer()
     {
@@ -523,16 +523,12 @@ public static class AdminFunctions
                     MenuView.ShowMenu();
                     break;
                 case 1:
-                    FloorPlanUI.Show();
-                    break;
-                case 2:
                     SelectCustomer();
                     break;
-                case 3:
+                case 2:
                     ShowReservations();
                     break;
-                    return;
-                case 4:
+                case 3:
                     return;
             }
         }
