@@ -205,6 +205,8 @@ public static class AdminFunctions
     }
     public static void ShowReservations()
     {
+
+        int index = 0;
         while (true)
         {
             if (!Console.IsOutputRedirected)
@@ -222,26 +224,41 @@ public static class AdminFunctions
                 return;
             }
 
+            ReservationModel Reservation = reservations[index];
             Console.WriteLine("=== ALL RESERVATIONS ===");
             Console.WriteLine("========================\n");
-            Console.WriteLine("Select a reservation you want to view/edit:\n");
+            Console.WriteLine($"Reservation {index + 1} of {reservations.Count}\n");
+            Console.WriteLine($"ID: {Reservation.Id}");
+            Console.WriteLine($"Customer: {UserLogic.GetCustomerById(Reservation.UserId)?.FirstName ?? "Unknown"} {UserLogic.GetCustomerById(Reservation.UserId)?.LastName ?? "Unknown"}");
+            Console.WriteLine($"Date: {Reservation.Date}");
+            Console.WriteLine($"Time: {Reservation.TimeSlot}");
+            Console.WriteLine($"Guests: {Reservation.PartySize}");
+            Console.WriteLine($"Seating: {GetSeatingDescription(Reservation)}");
 
-            List<string> options = new List<string>();
-            foreach (ReservationModel res in reservations)
+
+            string[] options = [
+                "Edit this reservation",
+                "Next reservation",
+                "Previous reservation",
+                "Back to admin menu"
+            ];
+
+            int selectedIndex = Menu.InteractiveMenu(options);
+
+            switch (selectedIndex)
             {
-                options.Add($"Reservation #{res.Id} - {res.Date} ({res.TimeSlot}) - {res.PartySize}p - {GetSeatingDescription(res)}");
+                case 0:
+                    EditReservation(Reservation);
+                    break;
+                case 1:
+                    index = (index + 1) % reservations.Count;
+                    break;
+                case 2:
+                    index = (index - 1 + reservations.Count) % reservations.Count;
+                    break;
+                case 3:
+                    return;
             }
-            options.Add("Back to admin menu");
-
-            int selectedIndex = Menu.InteractiveMenu(options.ToArray());
-
-            if (selectedIndex == options.Count - 1)
-            {
-                return;
-            }
-
-            ReservationModel selectedReservation = reservations[selectedIndex];
-            EditReservation(selectedReservation);
         }
     }
 
