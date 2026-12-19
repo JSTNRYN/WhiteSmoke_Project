@@ -1,57 +1,38 @@
 public static class OrderView
 {
+    private static readonly string[] _preOrderOptions = ["View menu", "View current orders", "Finish order and proceed", "Cancel orders"];
+
     public static List<OrderLineModel>? AskForOrder()
     {
         List<MenuItemModel> menuItems = MenuLogic.GetNonAdminMenuItems();
-        List<OrderLineModel> orderLines = new List<OrderLineModel>();
+        List<OrderLineModel> orderLines = [];
 
         if (menuItems.Count == 0)
         {
-            Console.WriteLine("The menu is currently empty.");
-            return null;
+            return orderLines;
         }
 
         while (true)
         {
-            Console.WriteLine();
+            Console.Clear();
             Console.WriteLine("=== PRE-ORDER DISHES ===");
-            Console.WriteLine("1) Browse menu by category");
-            Console.WriteLine("2) Add items by category");
-            Console.WriteLine("3) View current order");
-            Console.WriteLine("4) Finish order and proceed");
-            Console.WriteLine("5) Cancel order");
-            Console.Write("Choice: ");
-
-            string? choice = Console.ReadLine()?.Trim();
-            switch (choice)
+            switch (Menu.InteractiveMenu(_preOrderOptions))
             {
-                case "1":
-                    menuItems = MenuLogic.GetNonAdminMenuItems();
-                    List<MenuItemModel> categoryItems = MenuView.ChooseMenu(menuItems);
-                    if (categoryItems.Count > 0) MenuView.PrintItems(categoryItems);
-                    Console.WriteLine("Press Enter to return...");
-                    Console.ReadLine();
+                case 0:
+                    orderLines = MakeOrder(menuItems, orderLines);
                     break;
-                case "2":
-                    menuItems = MenuLogic.GetNonAdminMenuItems();
-                    List<MenuItemModel> itemsToOrder = MenuView.ChooseMenu(menuItems);
-                    if (itemsToOrder.Count > 0) MakeOrder(itemsToOrder, orderLines);
-                    break;
-                case "3":
+                case 1:
                     ShowOrder(orderLines);
                     break;
-                case "4":
+                case 2:
                     return orderLines;
-                case "5":
+                case 3:
                     return null;
-                default:
-                    Console.WriteLine("Invalid input. Please choose 1 to 5.");
-                    break;
             }
         }
     }
 
-    private static void MakeOrder(List<MenuItemModel> menuItems, List<OrderLineModel> orderLines)
+    private static List<OrderLineModel> MakeOrder(List<MenuItemModel> menuItems, List<OrderLineModel> orderLines)
     {
         Console.WriteLine();
         MenuView.PrintItems(menuItems);
@@ -62,12 +43,13 @@ public static class OrderView
             if (!int.TryParse(Console.ReadLine(), out int itemNumber))
             {
                 Console.WriteLine("Please enter a valid number.");
+                Thread.Sleep(1000);
                 continue;
             }
 
             if (itemNumber == 0)
             {
-                return;
+                return orderLines;
             }
 
             MenuItemModel? selectedItem = menuItems.FirstOrDefault(item => item.Id == itemNumber);
@@ -100,19 +82,20 @@ public static class OrderView
             string? answer = Console.ReadLine()?.Trim().ToLowerInvariant();
             if (answer == "n" || answer == "no")
             {
-                return;
+                return orderLines;
             }
         }
     }
 
     private static void ShowOrder(List<OrderLineModel> orderLines)
     {
-        Console.WriteLine();
+        Console.Clear();
         Console.WriteLine("=== YOUR CURRENT ORDER ===");
 
         if (orderLines.Count == 0)
         {
             Console.WriteLine("Your order is currently empty.");
+            Thread.Sleep(2000);
             return;
         }
 
@@ -124,5 +107,8 @@ public static class OrderView
 
         Console.WriteLine(new string('-', 50));
         Console.WriteLine($"Total: EUR {OrderLogic.GetTotal(orderLines):F2}");
+
+        Console.WriteLine("Press enter to go back");
+        Console.ReadLine();
     }
 }
