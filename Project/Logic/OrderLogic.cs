@@ -20,6 +20,7 @@ public static class OrderLogic
         return OrderAccess.GetLines(reservationId);
     }
 
+    // Created by Justin, potential AI
     public static bool CanOrder(UserModel? user, MenuItemModel item)
     {
         if (MenuLogic.IsAdultItem(item))
@@ -29,6 +30,7 @@ public static class OrderLogic
         return true;
     }
 
+    // Created by Justin, potential AI
     public static void AddOrUpdateLine(List<OrderLineModel> lines, MenuItemModel item, int quantity)
     {
         OrderLineModel? existing = null;

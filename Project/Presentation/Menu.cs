@@ -65,7 +65,16 @@ static class Menu
         {
             case 0: UserLogin.Start(); break;
             case 1: UserSignUp.Start(); break;
-            case 2: ShowFoodMenu(); break;
+            case 2:
+                MenuView.PrintItems(MenuLogic.GetNonAdminMenuItems());
+
+                Console.ForegroundColor = ConsoleColor.DarkYellow;
+                Console.WriteLine("Press Enter to return...");
+                Console.ResetColor();
+
+                Console.ReadLine();
+                Console.Clear();
+                break;
             case 3: About(); break;
         }
     }
@@ -76,7 +85,16 @@ static class Menu
         {
             case 0: MakeReservation.Start(); break;
             case 1: MyReservation.ShowReservations(UserLogic.CurrentAccount!.Id); break;
-            case 2: ShowFoodMenu(); break;
+            case 2:
+                MenuView.PrintItems(MenuLogic.GetNonAdminMenuItems());
+
+                Console.ForegroundColor = ConsoleColor.DarkYellow;
+                Console.WriteLine("Press Enter to return...");
+                Console.ResetColor();
+
+                Console.ReadLine();
+                Console.Clear();
+                break;
             case 3: About(); break;
             case 4: EditUserDetails(UserLogic.CurrentAccount!); break;
             case 5: UserLogic.Logout(); break;
@@ -86,9 +104,7 @@ static class Menu
 
     private static void ShowFoodMenu()
     {
-        List<MenuItemModel> list = MenuLogic.GetNonAdminMenuItems();
-        list = MenuView.ChooseMenu(list);
-        if (list.Count > 0) MenuView.PrintItems(list);
+        MenuView.PrintItems(MenuLogic.GetNonAdminMenuItems());
         Console.ForegroundColor = ConsoleColor.DarkYellow;
         Console.WriteLine("Press Enter to return...");
         Console.ResetColor();
@@ -337,8 +353,8 @@ Opening hours
         {
             Console.SetCursorPosition(left, top);
             
-            // Console.WriteLine("Press up/down arrows to go over the options");
-            // Console.WriteLine("Press enter to confirm option");
+            Console.WriteLine("Press up/down arrows to go over the options");
+            Console.WriteLine("Press enter to confirm option");
             for (int i = 0; i < menuOptions.Length; i++)
             {
                 Console.WriteLine($"{(option == i ? $"→ {menuOptions[i]}" : $"  {menuOptions[i]}")}");
