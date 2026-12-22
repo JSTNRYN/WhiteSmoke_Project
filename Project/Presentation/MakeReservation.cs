@@ -183,9 +183,10 @@ public static class MakeReservation
         }
         double deposit = ReservationLogic.GetDeposit(reservation);
         double orderTotal = OrderLogic.GetTotal(orderLines);
+        double totalPrice = deposit + orderTotal;
         Console.WriteLine($"Deposit: EUR {deposit:F2}");
         Console.WriteLine($"Order total: EUR {orderTotal:F2}");
-        Console.WriteLine($"Total including deposit: EUR {deposit + orderTotal:F2}");
+        Console.WriteLine($"Total including deposit: EUR {totalPrice:F2}");
         Console.WriteLine("---------------------------");
 
         while (true)
@@ -201,7 +202,7 @@ public static class MakeReservation
 
             if (input == "yes" || input == "y")
             {
-                if (!PayReservation(reservation, orderLines))
+                if (!PayReservation(reservation, orderLines, totalPrice))
                 {
                     Conformation(reservation, orderLines);
                     return;
@@ -241,11 +242,12 @@ public static class MakeReservation
         Console.WriteLine("Process canceled, you can try again.");
     }
 
-    private static bool PayReservation(ReservationModel reservation, List<OrderLineModel> orderLines)
+    private static bool PayReservation(ReservationModel reservation, List<OrderLineModel> orderLines, double price)
     {
         while (true)
         {
             Console.Clear();
+            Console.WriteLine($"Amount to pay: EUR {price}\n");
             Console.WriteLine("Please input your dutch IBAN account number");
             Console.WriteLine(_toCancel);
             string IBANInput = Console.ReadLine() ?? string.Empty;
